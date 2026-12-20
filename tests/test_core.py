@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sim import network
-from sim.engine import Site, Tasks, World, account, place
-from sim.policies import POLICIES
-from sim.power import HostType, load_host_types
+from verdhop import network
+from verdhop.engine import Site, Tasks, World, account, place
+from verdhop.policies import POLICIES
+from verdhop.power import HostType, load_host_types
 
 LINEAR = HostType("linear", cores=2, ssj_ops_100=2.0,
                   load=np.array([0.0, 1.0]), watts=np.array([100.0, 200.0]))

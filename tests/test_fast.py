@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from sim.engine import Site, Tasks, World, place
-from sim.exact import DriftPlusPenalty
-from sim.fast import place_fast
-from sim.policies import POLICIES
-from sim.power import HostType
+from verdhop.engine import Site, Tasks, World, place
+from verdhop.exact import DriftPlusPenalty
+from verdhop.fast import place_fast
+from verdhop.policies import POLICIES
+from verdhop.power import HostType
 
 EDGE = HostType("edge", cores=4, ssj_ops_100=4.0,
                 load=np.array([0.0, 0.5, 1.0]), watts=np.array([100.0, 160.0, 200.0]))

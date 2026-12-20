@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sim.scenario import (DATA_LEVELS, build_tasks, home_sites, load_carbon, local_peak,
+from verdhop.scenario import (DATA_LEVELS, build_tasks, home_sites, load_carbon, local_peak,
                           mixed_volumes, thin)
 
 
@@ -67,7 +67,7 @@ def test_tasks_are_sorted_and_budgets_include_the_allowance(trace):
 
 
 def test_local_peak_matches_a_hand_case():
-    from sim.engine import Tasks
+    from verdhop.engine import Tasks
     t = Tasks(np.array([0, 0, 1]), np.array([0, 0, 1]), np.array([30.0, 90.0, 10.0]),
               np.zeros(3), np.full(3, 1e9))
     # site 0: slot 0 = 30 + 60, slot 1 = 30; site 1: slot 1 = 10

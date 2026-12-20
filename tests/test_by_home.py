@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from sim.engine import account, by_home, place
-from sim.policies import POLICIES
+from verdhop.engine import account, by_home, place
+from verdhop.policies import POLICIES
 from test_exact import fresh, small_tasks, small_world
 
 
@@ -33,7 +33,7 @@ def test_by_home_adds_up(seed, name):
 
 @pytest.mark.parametrize("seed", range(5))
 def test_an_infinite_round_trip_excludes_a_destination(seed):
-    from sim.fast import place_fast
+    from verdhop.fast import place_fast
     sites, rtt, ci = small_world(seed)
     rtt = rtt.astype(float).copy()
     x = int(np.argmin([s.pue for s in sites]))

@@ -5,11 +5,11 @@ import itertools
 import numpy as np
 import pytest
 
-from sim.engine import Site, Tasks, World, place
-from sim.exact import (DriftPlusPenalty, estimate_matrix, latency_ok, linear_objective,
+from verdhop.engine import Site, Tasks, World, place
+from verdhop.exact import (DriftPlusPenalty, estimate_matrix, latency_ok, linear_objective,
                        penalty, place_full, place_myopic)
-from sim.policies import POLICIES
-from sim.power import HostType
+from verdhop.policies import POLICIES
+from verdhop.power import HostType
 
 LINEAR = HostType("linear", cores=2, ssj_ops_100=2.0,
                   load=np.array([0.0, 1.0]), watts=np.array([100.0, 200.0]))
