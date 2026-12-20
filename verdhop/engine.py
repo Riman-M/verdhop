@@ -5,9 +5,11 @@ switched off in any slot in which it has no load. carbon_attributed_edge_always_
 counts every installed edge host as drawing idle power in every slot, while
 cloud hosts stay on demand.
 
-Slots are one minute. A task runs on one core for its execution time at the
-chosen site, starting at the beginning of its arrival slot; a task longer
-than a slot occupies the following slots in turn. Placement uses a linearised
+Slots last World.slot_s seconds (60 by default); an hour must hold a whole
+number of slots, so that each slot falls in one carbon-intensity hour. A task
+runs on one core for its execution time at the chosen site, starting at the
+beginning of its arrival slot; a task longer than a slot occupies the
+following slots in turn. Placement uses a linearised
 carbon estimate; accounting afterwards uses the full SPECpower curve with
 hosts consolidated in every slot (active hosts = ceil(load / host capacity),
 load shared evenly across them).
@@ -19,8 +21,8 @@ import numpy as np
 
 from .power import HostType
 
-SLOT_S = 60.0
 J_PER_KWH = 3.6e6
+S_PER_HOUR = 3600
 
 
 @dataclass
@@ -34,9 +36,9 @@ class Site:
     hosts: int | None    # fixed fleet, or None for a cloud sized on demand
 
     @property
-    def capacity(self) -> float:
-        """Core-seconds per slot, or infinity for an on-demand cloud."""
-        return np.inf if self.hosts is None else self.hosts * self.host.cores * SLOT_S
+    def installed_cores(self) -> float:
+        """Cores of the installed fleet, or infinity for an on-demand cloud."""
+        return np.inf if self.hosts is None else float(self.hosts * self.host.cores)
 
 
 @dataclass
@@ -70,9 +72,16 @@ class World:
     ci: np.ndarray            # [region, hour] gCO2 per kWh
     net_j_per_byte: float
     horizon_slots: int
+    slot_s: float = 60.0
     used: np.ndarray = field(init=False)
 
     def __post_init__(self):
+        if not np.isfinite(self.slot_s) or self.slot_s <= 0:
+            raise ValueError("slot length must be a positive number of seconds")
+        per_hour = S_PER_HOUR / self.slot_s
+        if abs(per_hour - round(per_hour)) > 1e-9:
+            raise ValueError(f"an hour must hold a whole number of {self.slot_s} s slots")
+        self.slots_per_hour = int(round(per_hour))
         n = len(self.sites)
         if self.rtt_ms.shape != (n, n):
             raise ValueError("rtt matrix does not match the site list")
@@ -85,8 +94,16 @@ class World:
                 raise ValueError(f"{s.name}: PUE missing or below 1")
         self.used = np.zeros((n, self.horizon_slots))
 
+    def capacity(self, site: int) -> float:
+        """Core-seconds per slot at a site, or infinity for an on-demand cloud."""
+        return self.sites[site].installed_cores * self.slot_s
+
+    def hour_of(self, slot):
+        """Carbon-intensity hour of a slot index (scalar or array)."""
+        return slot // self.slots_per_hour
+
     def ci_at(self, site: int, slot: int) -> float:
-        hour = slot // 60
+        hour = self.hour_of(slot)
         if hour >= self.ci.shape[1]:
             raise ValueError(f"slot {slot} is beyond the carbon-intensity window")
         return float(self.ci[self.sites[site].region, hour])
@@ -96,15 +113,15 @@ class World:
 
     def parts(self, slot: int, seconds: float):
         """Core-seconds a task uses in each slot from its arrival slot on."""
-        k = int(np.ceil(seconds / SLOT_S))
-        chunks = np.full(k, SLOT_S)
-        chunks[-1] = seconds - SLOT_S * (k - 1)
+        k = int(np.ceil(seconds / self.slot_s))
+        chunks = np.full(k, self.slot_s)
+        chunks[-1] = seconds - self.slot_s * (k - 1)
         if slot + k > self.horizon_slots:
             raise ValueError(f"task at slot {slot} runs past the horizon")
         return chunks
 
     def fits(self, site: int, slot: int, seconds: float) -> bool:
-        cap = self.sites[site].capacity
+        cap = self.capacity(site)
         if np.isinf(cap):
             return True
         chunks = self.parts(slot, seconds)
@@ -158,23 +175,24 @@ def place(world: World, tasks: Tasks, policy) -> np.ndarray:
 def account(world: World, tasks: Tasks, choice: np.ndarray) -> dict:
     """Energy and carbon of a finished placement."""
     n_sites, horizon = world.used.shape
+    slot_s = world.slot_s
     for s, site in enumerate(world.sites):
-        if np.any(world.used[s] > site.capacity + 1e-6):
+        if np.any(world.used[s] > world.capacity(s) + 1e-6):
             raise RuntimeError(f"capacity overrun at {site.name}")
 
     dyn_g = idle_g = pue_overhead_g = always_on_idle_g = 0.0
     site_rows = []
     for s, site in enumerate(world.sites):
-        host_cap = site.host.cores * SLOT_S
+        host_cap = site.host.cores * slot_s
         load = world.used[s]
         active = np.ceil(load / host_cap - 1e-12).astype(int)
         if site.hosts is not None and np.any(active > site.hosts):
             raise RuntimeError(f"more active hosts than installed at {site.name}")
         util = np.divide(load, active * host_cap, out=np.zeros_like(load), where=active > 0)
         p = site.host.power(util)
-        dyn_j = active * (p - site.host.idle_watts) * SLOT_S
-        idle_j = active * site.host.idle_watts * SLOT_S
-        hours = np.arange(horizon) // 60
+        dyn_j = active * (p - site.host.idle_watts) * slot_s
+        idle_j = active * site.host.idle_watts * slot_s
+        hours = world.hour_of(np.arange(horizon))
         ci = world.ci[site.region, np.minimum(hours, world.ci.shape[1] - 1)]
         if np.any(hours[load > 0] >= world.ci.shape[1]):
             raise RuntimeError("load beyond the carbon-intensity window")
@@ -184,9 +202,9 @@ def account(world: World, tasks: Tasks, choice: np.ndarray) -> dict:
         idle_g += i
         if site.role == "edge" and site.hosts is not None:
             # convention 2: the installed edge fleet draws idle power in every slot
-            if horizon > world.ci.shape[1] * 60:
+            if horizon > world.ci.shape[1] * world.slots_per_hour:
                 raise RuntimeError("the horizon is beyond the carbon-intensity window")
-            always_on_idle_g += float(np.sum(site.hosts * site.host.idle_watts * SLOT_S
+            always_on_idle_g += float(np.sum(site.hosts * site.host.idle_watts * slot_s
                                              * site.pue * ci) / J_PER_KWH)
         else:
             always_on_idle_g += i
@@ -204,7 +222,7 @@ def account(world: World, tasks: Tasks, choice: np.ndarray) -> dict:
     placed = choice >= 0
     moved = np.nonzero(placed & (choice != tasks.home))[0]
     regions = np.array([s.region for s in world.sites])
-    hours = tasks.slot[moved] // 60
+    hours = world.hour_of(tasks.slot[moved])
     if np.any(hours >= world.ci.shape[1]):
         raise RuntimeError("an offloaded task is beyond the carbon-intensity window")
     ci_home = world.ci[regions[tasks.home[moved]], hours]
@@ -235,29 +253,29 @@ def account(world: World, tasks: Tasks, choice: np.ndarray) -> dict:
     }
 
 
-def task_chunks(horizon_slots, slot, seconds):
+def task_chunks(horizon_slots, slot, seconds, slot_s):
     """Every slot a task occupies: (task position, slot index, core-seconds), as flat arrays."""
-    span = np.ceil(seconds / SLOT_S).astype(np.int64)
+    span = np.ceil(seconds / slot_s).astype(np.int64)
     if len(span) and np.any(slot + span > horizon_slots):
         raise ValueError("a task runs past the horizon")
     owner = np.repeat(np.arange(len(span)), span)
     offset = np.arange(len(owner)) - np.repeat(np.cumsum(span) - span, span)
     last = offset == span[owner] - 1
-    core_s = np.where(last, seconds[owner] - SLOT_S * (span[owner] - 1), SLOT_S)
+    core_s = np.where(last, seconds[owner] - slot_s * (span[owner] - 1), slot_s)
     return owner, slot[owner] + offset, core_s
 
 
 def site_slot_dynamic_g(world: World) -> np.ndarray:
     """Dynamic carbon (grams, PUE included) of every site in every slot, as in account()."""
     n_sites, horizon = world.used.shape
-    hours = np.minimum(np.arange(horizon) // 60, world.ci.shape[1] - 1)
+    hours = np.minimum(world.hour_of(np.arange(horizon)), world.ci.shape[1] - 1)
     out = np.zeros((n_sites, horizon))
     for s, site in enumerate(world.sites):
-        host_cap = site.host.cores * SLOT_S
+        host_cap = site.host.cores * world.slot_s
         load = world.used[s]
         active = np.ceil(load / host_cap - 1e-12).astype(int)
         util = np.divide(load, active * host_cap, out=np.zeros_like(load), where=active > 0)
-        dyn_j = active * (site.host.power(util) - site.host.idle_watts) * SLOT_S
+        dyn_j = active * (site.host.power(util) - site.host.idle_watts) * world.slot_s
         out[s] = dyn_j * site.pue * world.ci[site.region, hours] / J_PER_KWH
     return out
 
@@ -289,9 +307,10 @@ def by_home(world: World, tasks: Tasks, choice: np.ndarray, batch: int = 2_000_0
         k = np.nonzero(c >= 0)[0]
         if not len(k):
             continue
-        owner, t, core_s = task_chunks(world.horizon_slots, slot[k], tasks.work_s[sl][k] / speed[c[k]])
+        owner, t, core_s = task_chunks(world.horizon_slots, slot[k], tasks.work_s[sl][k] / speed[c[k]],
+                                       world.slot_s)
         exec_g += np.bincount(home[k][owner], weights=core_s * rate[c[k][owner], t], minlength=n_sites)
-        hours = slot[k] // 60
+        hours = world.hour_of(slot[k])
         if np.any(hours >= world.ci.shape[1]):
             raise RuntimeError("a task is beyond the carbon-intensity window")
         ci_h = world.ci[regions[home[k]], hours]

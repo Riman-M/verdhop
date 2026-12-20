@@ -6,9 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .engine import SLOT_S
-from .scenario import (SLOTS_PER_DAY, WINDOWS, build_tasks, home_sites, load_carbon, local_peak,
-                       make_sites, mixed_volumes, thin)
+from .scenario import (SLOTS_PER_DAY, TRACE_SLOT_S, WINDOWS, build_tasks, home_sites,
+                       load_carbon, local_peak, make_sites, mixed_volumes, thin)
 
 WEEK_SLOTS = 7 * SLOTS_PER_DAY
 
@@ -61,7 +60,7 @@ def prepare(window, fraction, seeds, held_out=False, latency_robustness=False,
     rtt = rtt_matrix("results/site-rtt.csv", names, latency_robustness)
 
     longest_s = functions["avg_duration_ms"].max() / 1000.0
-    horizon = 7 * 1440 + int(np.ceil(longest_s / SLOT_S)) + 1
+    horizon = 7 * 1440 + int(np.ceil(longest_s / TRACE_SLOT_S)) + 1
     hours = int(np.ceil(horizon / 60)) + 1
 
     meta = pd.read_csv("inputs/host-types.csv")
@@ -74,7 +73,7 @@ def prepare(window, fraction, seeds, held_out=False, latency_robustness=False,
         t = build_tasks(arrivals, functions, counts, first_day, 1.0, "1kB", 0.0,
                         home_of, volume_of, seed)
         peak = local_peak(t, n_edge, horizon)
-        hosts = np.maximum(np.ceil(peak / (edge_cores * SLOT_S) - 1e-9), 1).astype(int)
+        hosts = np.maximum(np.ceil(peak / (edge_cores * TRACE_SLOT_S) - 1e-9), 1).astype(int)
         fleet = {n: int(h) for n, h in zip(names[:n_edge], hosts)}
         site_sets[seed] = make_sites(sites_csv, pue_csv, meta, curves, regions, fleet)
         for n, h, pk in zip(names[:n_edge], hosts, peak):
@@ -110,7 +109,7 @@ def tasks_for(ctx: Context, seed, load, data, drawn=None):
 
 def edge_utilisation(world, sites) -> float:
     edge = [i for i, s in enumerate(sites) if s.role == "edge"]
-    cap = sum(sites[i].capacity for i in edge) * 7 * 1440
+    cap = sum(sites[i].installed_cores * TRACE_SLOT_S for i in edge) * 7 * 1440
     return float(sum(world.used[i, :7 * 1440].sum() for i in edge) / cap)
 
 

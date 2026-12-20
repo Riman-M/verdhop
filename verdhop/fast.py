@@ -1,9 +1,9 @@
 """Compiled placement kernel (numba) for the sweep.
 
-It follows sim.engine.place exactly, task by task in arrival order, for the
+It follows verdhop.engine.place exactly, task by task in arrival order, for the
 online policies: local-only, cloud-only, latency-greedy, carbon-greedy and
 drift-plus-penalty. tests/test_fast.py checks that both give identical
-placements. The exact (MILP) policies stay in sim.exact.
+placements. The exact (MILP) policies stay in verdhop.exact.
 """
 
 import math
@@ -11,39 +11,39 @@ import math
 import numpy as np
 from numba import njit
 
-from .engine import SLOT_S, J_PER_KWH
+from .engine import J_PER_KWH
 
 CODES = {"local-only": 0, "cloud-only": 1, "latency-greedy": 2, "carbon-greedy": 3,
          "drift-plus-penalty": 4}
 
 
 @njit(cache=True)
-def _fits(used, cap, s, slot, e, horizon):
+def _fits(used, cap, s, slot, e, horizon, slot_s):
     if math.isinf(cap[s]):
         return True
-    k = int(math.ceil(e / SLOT_S))
+    k = int(math.ceil(e / slot_s))
     if slot + k > horizon:
         raise ValueError("a task runs past the horizon")
     for i in range(k):
-        c = SLOT_S if i < k - 1 else e - SLOT_S * (k - 1)
+        c = slot_s if i < k - 1 else e - slot_s * (k - 1)
         if used[s, slot + i] + c > cap[s] + 1e-9:
             return False
     return True
 
 
 @njit(cache=True)
-def _add(used, s, slot, e, horizon):
-    k = int(math.ceil(e / SLOT_S))
+def _add(used, s, slot, e, horizon, slot_s):
+    k = int(math.ceil(e / slot_s))
     if slot + k > horizon:
         raise ValueError("a task runs past the horizon")
     for i in range(k):
-        c = SLOT_S if i < k - 1 else e - SLOT_S * (k - 1)
+        c = slot_s if i < k - 1 else e - slot_s * (k - 1)
         used[s, slot + i] += c
 
 
 @njit(cache=True)
 def _kernel(slot, home, work, nbytes, budget, rtt, speed, cap, pue, mwpc, region,
-            is_cloud, ci, jpb, used, code, v, target):
+            is_cloud, ci, jpb, used, code, v, target, slot_s, slots_per_hour):
     n, m = slot.shape[0], speed.shape[0]
     horizon = used.shape[1]
     choice = np.full(n, -1, dtype=np.int64)
@@ -53,7 +53,7 @@ def _kernel(slot, home, work, nbytes, budget, rtt, speed, cap, pue, mwpc, region
     next_slot = 0
     for k in range(n):
         h, t = home[k], slot[k]
-        hour = t // 60
+        hour = t // slots_per_hour
         if hour >= ci.shape[1]:
             raise ValueError("a task is beyond the carbon-intensity window")
         any_ok = False
@@ -61,7 +61,7 @@ def _kernel(slot, home, work, nbytes, budget, rtt, speed, cap, pue, mwpc, region
             e = work[k] / speed[s]
             ok[s] = False
             if rtt[h, s] + e * 1000.0 <= budget[k]:
-                ok[s] = _fits(used, cap, s, t, e, horizon)
+                ok[s] = _fits(used, cap, s, t, e, horizon, slot_s)
             if ok[s]:
                 any_ok = True
         if not any_ok:
@@ -108,7 +108,7 @@ def _kernel(slot, home, work, nbytes, budget, rtt, speed, cap, pue, mwpc, region
                         best, chosen = score, s
         if chosen < 0:
             continue
-        _add(used, chosen, t, work[k] / speed[chosen], horizon)
+        _add(used, chosen, t, work[k] / speed[chosen], horizon, slot_s)
         choice[k] = chosen
     return choice
 
@@ -129,7 +129,7 @@ def place_fast(world, tasks, policy, v=1.0, target=1.0):
         np.ascontiguousarray(tasks.budget_ms, dtype=np.float64),
         np.ascontiguousarray(world.rtt_ms, dtype=np.float64),
         np.array([s.speed for s in sites], dtype=np.float64),
-        np.array([s.capacity for s in sites], dtype=np.float64),
+        np.array([world.capacity(i) for i in range(len(sites))], dtype=np.float64),
         np.array([s.pue for s in sites], dtype=np.float64),
         np.array([s.host.marginal_watts_per_core() for s in sites], dtype=np.float64),
         np.array([s.region for s in sites], dtype=np.int64),
@@ -138,4 +138,5 @@ def place_fast(world, tasks, policy, v=1.0, target=1.0):
         float(world.net_j_per_byte),
         world.used,
         CODES[policy], float(v), float(target),
+        float(world.slot_s), int(world.slots_per_hour),
     )

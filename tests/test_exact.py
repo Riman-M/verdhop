@@ -88,7 +88,7 @@ def test_exact_solutions_respect_capacity():
     w = fresh(sites, rtt, ci)
     place_full(w, t)
     for s, site in enumerate(sites):
-        assert np.all(w.used[s] <= site.capacity + 1e-6)
+        assert np.all(w.used[s] <= w.capacity(s) + 1e-6)
 
 
 def test_drift_plus_penalty_with_large_v_follows_carbon_greedy():

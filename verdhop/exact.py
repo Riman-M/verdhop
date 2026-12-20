@@ -26,13 +26,13 @@ def _site_arrays(world):
     return (np.array([s.speed for s in sites]),
             np.array([s.host.marginal_watts_per_core() * s.pue for s in sites]),
             np.array([s.region for s in sites]),
-            np.array([s.capacity for s in sites]))
+            np.array([world.capacity(i) for i in range(len(sites))]))
 
 
 def estimate_matrix(world, tasks) -> np.ndarray:
     """Linearised grams of CO2 for every task at every site (as World.carbon_estimate)."""
     speed, w_eff, region, _ = _site_arrays(world)
-    hour = np.asarray(tasks.slot) // 60
+    hour = world.hour_of(np.asarray(tasks.slot))
     if len(hour) and hour.max() >= world.ci.shape[1]:
         raise ValueError("a task is beyond the carbon-intensity window")
     exec_s = tasks.work_s[:, None] / speed[None, :]
@@ -62,7 +62,7 @@ def linear_objective(est: np.ndarray, choice: np.ndarray, m_penalty: float) -> f
 
 def _chunks(world, slot, seconds):
     """Per task: (position, slot index, core-seconds) of every slot it occupies."""
-    return task_chunks(world.horizon_slots, slot, seconds)
+    return task_chunks(world.horizon_slots, slot, seconds, world.slot_s)
 
 
 MIP_REL_GAP = 1e-4   # HiGHS default, stated explicitly: stop within 0.01 percent of the lower bound
@@ -236,9 +236,10 @@ class DriftPlusPenalty:
         if self.z is None:
             self.z = np.zeros(len(world.sites))
         while self.next_slot < slot:
-            for s, site in enumerate(world.sites):
-                if np.isfinite(site.capacity):
-                    u = world.used[s, self.next_slot] / site.capacity
+            for s in range(len(world.sites)):
+                cap = world.capacity(s)
+                if np.isfinite(cap):
+                    u = world.used[s, self.next_slot] / cap
                     self.z[s] = max(self.z[s] + u - self.target, 0.0)
             self.next_slot += 1
 
@@ -247,7 +248,7 @@ class DriftPlusPenalty:
         est = world.carbon_estimate(tasks, k)
         score = np.full(len(world.sites), np.inf)
         for s in np.nonzero(ok)[0]:
-            cap = world.sites[s].capacity
+            cap = world.capacity(s)
             load = 0.0 if np.isinf(cap) else world.exec_s(tasks.work_s[k], s) / cap
             score[s] = self.v * est[s] + self.z[s] * load
         return int(np.argmin(score))

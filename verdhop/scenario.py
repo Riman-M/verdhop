@@ -11,9 +11,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .engine import SLOT_S, Site, Tasks
+from .engine import Site, Tasks
 from .power import load_host_types
 
+# The Azure Functions trace counts arrivals per minute, so tasks built from it
+# use one-minute slots; worlds that run them must use the same slot length.
+TRACE_SLOT_S = 60.0
 SLOTS_PER_DAY = 1440
 LOAD_LEVELS = (1.0, 0.5, 0.25)
 DATA_LEVELS = {
@@ -116,18 +119,19 @@ def build_tasks(arrivals, functions, counts, first_day, load, data_level, allowa
 
 
 def horizon_slots(tasks: Tasks, days: int = 7) -> int:
-    longest = int(np.ceil(tasks.work_s.max() / SLOT_S)) if len(tasks) else 0
+    longest = int(np.ceil(tasks.work_s.max() / TRACE_SLOT_S)) if len(tasks) else 0
     return days * SLOTS_PER_DAY + longest + 1
 
 
 def local_peak(tasks: Tasks, n_edge: int, horizon: int) -> np.ndarray:
     """Peak per-slot core-seconds of each edge site if every task runs at home."""
     used = np.zeros((n_edge, horizon))
-    k = np.ceil(tasks.work_s / SLOT_S).astype(np.int64)
+    k = np.ceil(tasks.work_s / TRACE_SLOT_S).astype(np.int64)
     for span in np.unique(k):
         sel = k == span
         for i in range(span):
-            chunk = np.where(i < span - 1, SLOT_S, tasks.work_s[sel] - SLOT_S * (span - 1))
+            chunk = np.where(i < span - 1, TRACE_SLOT_S,
+                             tasks.work_s[sel] - TRACE_SLOT_S * (span - 1))
             np.add.at(used, (tasks.home[sel], tasks.slot[sel] + i), chunk)
     return used.max(axis=1)
 
