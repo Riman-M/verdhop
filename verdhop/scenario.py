@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from . import carbon
 from .engine import Site, Tasks
 from .power import load_host_types
 
@@ -138,33 +139,7 @@ def local_peak(tasks: Tasks, n_edge: int, horizon: int) -> np.ndarray:
 
 def load_carbon(paths: dict, start: str, hours: int, column: str | None) -> np.ndarray:
     """Hourly carbon intensity [region, hour] for one window, read by timestamp."""
-    t0 = pd.Timestamp(start, tz="UTC")
-    rows = []
-    for region, path in paths.items():
-        df = pd.read_csv(path)
-        tcol = next((c for c in df.columns if "time" in c.lower()), None)
-        if tcol is None:
-            raise ValueError(f"{path}: no timestamp column")
-        times = pd.to_datetime(df[tcol], utc=True)
-        window = df[(times >= t0) & (times < t0 + pd.Timedelta(hours=hours))]
-        window_times = pd.to_datetime(window[tcol], utc=True)
-        if column is None:
-            numeric = [c for c in window.columns
-                       if c != tcol and pd.api.types.is_numeric_dtype(window[c])]
-            if len(numeric) != 1:
-                raise ValueError(f"{path}: choose the carbon column with --ci-column from {numeric}")
-            col = numeric[0]
-        else:
-            if column not in window.columns:
-                raise ValueError(f"{path}: column {column} not found")
-            col = column
-        expected = pd.date_range(t0, periods=hours, freq="h")
-        series = pd.Series(window[col].to_numpy(dtype=float), index=window_times)
-        series = series[~series.index.duplicated()].reindex(expected)
-        if series.isna().any():
-            raise ValueError(f"{path}: {int(series.isna().sum())} missing hours in the window")
-        rows.append(series.to_numpy())
-    return np.vstack(rows)
+    return carbon.read_region_files(paths, start, hours, column)
 
 
 def make_sites(sites_csv, pue_csv, meta_csv, curves_csv, regions, edge_hosts):
