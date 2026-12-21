@@ -48,13 +48,17 @@ class Tasks:
     work_s: np.ndarray     # execution time on a reference core, seconds
     nbytes: np.ndarray     # input data volume, bytes
     budget_ms: np.ndarray  # latency budget, ms
+    arrival_s: np.ndarray | None = None  # exact arrival time, seconds from the start (optional)
 
     def __len__(self):
         return len(self.slot)
 
     def check(self, n_sites: int):
         n = len(self.slot)
-        for name in ("home", "work_s", "nbytes", "budget_ms"):
+        names = ["home", "work_s", "nbytes", "budget_ms"]
+        if self.arrival_s is not None:
+            names.append("arrival_s")
+        for name in names:
             if len(getattr(self, name)) != n:
                 raise ValueError(f"task array {name} has the wrong length")
         if np.any(self.slot < 0) or np.any(np.diff(self.slot) < 0):

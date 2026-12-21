@@ -73,7 +73,8 @@ def _finish(arrival_s, home, work_s, nbytes, budget_ms, slot_s, window_s, tiebre
     slot = np.floor(arrival_s / slot_s).astype(np.int64)
     order = np.lexsort((tiebreak, arrival_s))
     return Tasks(slot[order], home[order].astype(np.int64), work_s[order].astype(float),
-                 nbytes[order].astype(float), budget_ms[order].astype(float))
+                 nbytes[order].astype(float), budget_ms[order].astype(float),
+                 arrival_s=arrival_s[order].astype(float))
 
 
 def from_task_csv(table, base: Path, sites, slot_s, window_s) -> Tasks:

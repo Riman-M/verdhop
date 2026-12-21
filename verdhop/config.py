@@ -104,6 +104,12 @@ class Scenario:
         return World(sites=self.sites, rtt_ms=self.rtt_ms.copy(), ci=self.ci.copy(),
                      net_j_per_byte=self.net_j_per_byte, horizon_slots=horizon, slot_s=self.slot_s)
 
+    def event_world(self):
+        """A fresh event-level world over the whole carbon window (see verdhop.events)."""
+        from .events import EventWorld
+        return EventWorld(sites=self.sites, rtt_ms=self.rtt_ms.copy(), ci=self.ci.copy(),
+                          net_j_per_byte=self.net_j_per_byte, window_s=self.hours * 3600.0)
+
 
 def _simulation(table):
     _keys(table, "[simulation]", ("slot_s", "start", "hours"))
