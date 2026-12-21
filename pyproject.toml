@@ -21,6 +21,9 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest"]
 
+[project.scripts]
+verdhop = "verdhop.cli:main"
+
 [project.urls]
 Repository = "https://github.com/Riman-M/verdhop"
 

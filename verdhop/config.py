@@ -13,6 +13,11 @@ from the folder that holds the scenario file.
     [carbon]       source = "carboncast": dir, files, column
                    source = "hourly-csv": file
     [network]      model = "power"; "intensity" with year; "fixed" with j_per_byte
+    [workload]     optional; see verdhop.workload
+
+A site's hosts is a whole number, "on-demand" (no fixed fleet), or, for an
+edge site, "local-peak": the fewest hosts that carry the peak per-slot load
+of the workload if every task ran at its home site (at least one).
 """
 
 import tomllib
@@ -23,12 +28,15 @@ import numpy as np
 import pandas as pd
 
 from . import carbon, network
-from .engine import Site, World
+from .engine import Site, Tasks, World
 from .power import load_host_types
+from .workload import load_workload, local_peak_hosts
 
 ROLES = ("edge", "cloud")
 ON_DEMAND = "on-demand"
-TOP = {"simulation", "hosts", "site", "latency", "carbon", "network"}
+LOCAL_PEAK = "local-peak"
+REQUIRED = {"simulation", "hosts", "site", "latency", "carbon", "network"}
+TOP = REQUIRED | {"workload"}
 
 
 class ConfigError(ValueError):
@@ -87,6 +95,7 @@ class Scenario:
     rtt_ms: np.ndarray
     ci: np.ndarray
     net_j_per_byte: float
+    tasks: Tasks | None = None
 
     def world(self, horizon_slots: int | None = None) -> World:
         """A fresh World (empty ledger). The default horizon covers the carbon window."""
@@ -133,7 +142,7 @@ def _sites(rows, hosts, reference):
     if not isinstance(rows, list) or not rows:
         raise ConfigError("at least one [[site]] is needed")
     ref_speed = hosts[reference].ops_per_core
-    sites, regions, names = [], [], set()
+    sites, regions, names, peak = [], [], set(), []
     for i, row in enumerate(rows):
         where = f"[[site]] number {i + 1}"
         _keys(row, where, ("name", "role", "region", "host", "pue", "hosts"))
@@ -153,13 +162,18 @@ def _sites(rows, hosts, reference):
         fleet = row["hosts"]
         if fleet == ON_DEMAND:
             fleet = None
+        elif fleet == LOCAL_PEAK:
+            if role != "edge":
+                raise ConfigError(f"{where}: hosts = \"{LOCAL_PEAK}\" is for edge sites only")
+            fleet = None
+            peak.append(len(sites))
         else:
-            fleet = _integer(fleet, f"{where} hosts (or \"{ON_DEMAND}\")", 1)
+            fleet = _integer(fleet, f"{where} hosts (or \"{ON_DEMAND}\" or \"{LOCAL_PEAK}\")", 1)
         if region not in regions:
             regions.append(region)
         sites.append(Site(name=name, role=role, region=regions.index(region), host=hosts[host],
                           pue=pue, speed=hosts[host].ops_per_core / ref_speed, hosts=fleet))
-    return sites, regions
+    return sites, regions, peak
 
 
 def _latency(table, base, names):
@@ -237,15 +251,25 @@ def load_scenario(path) -> Scenario:
     unknown = sorted(set(doc) - TOP)
     if unknown:
         raise ConfigError(f"{path}: unknown section(s) {unknown}; allowed: {', '.join(sorted(TOP))}")
-    missing = sorted(TOP - set(doc))
+    missing = sorted(REQUIRED - set(doc))
     if missing:
         raise ConfigError(f"{path}: missing section(s) {missing}")
     base = path.parent
     slot_s, start, hours = _simulation(doc["simulation"])
     hosts, reference = _host_types(doc["hosts"], base)
-    sites, regions = _sites(doc["site"], hosts, reference)
+    sites, regions, peak = _sites(doc["site"], hosts, reference)
     rtt = _latency(doc["latency"], base, [s.name for s in sites])
     ci = _carbon(doc["carbon"], base, regions, start, hours)
     j_per_byte = _network(doc["network"])
+    tasks = None
+    if "workload" in doc:
+        tasks = load_workload(doc["workload"], base, sites, slot_s, hours * 3600.0)
+    if peak:
+        if tasks is None:
+            names = [sites[i].name for i in peak]
+            raise ConfigError(f"hosts = \"{LOCAL_PEAK}\" needs a [workload] section; sites {names}")
+        horizon = int(round(hours * 3600.0 / slot_s))
+        for i in peak:
+            sites[i].hosts = local_peak_hosts(tasks, i, sites[i], slot_s, horizon)
     return Scenario(path=path, slot_s=slot_s, start=start, hours=hours, sites=sites,
-                    regions=regions, rtt_ms=rtt, ci=ci, net_j_per_byte=j_per_byte)
+                    regions=regions, rtt_ms=rtt, ci=ci, net_j_per_byte=j_per_byte, tasks=tasks)
