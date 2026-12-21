@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 
 from verdhop.engine import Site, Tasks, World, account, place
-from verdhop.exact import DriftPlusPenalty, estimate_matrix, place_full
+from verdhop.exact import estimate_matrix, place_full
 from verdhop.fast import place_fast
-from verdhop.policies import POLICIES
+from verdhop.policies import POLICIES, DriftPlusPenalty
 from verdhop.power import HostType
 
 LINEAR = HostType("linear", cores=2, ssj_ops_100=2.0,

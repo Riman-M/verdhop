@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 
 from verdhop.engine import Site, Tasks, World, place
-from verdhop.exact import (DriftPlusPenalty, estimate_matrix, latency_ok, linear_objective,
-                       penalty, place_full, place_myopic)
-from verdhop.policies import POLICIES
+from verdhop.exact import (estimate_matrix, latency_ok, linear_objective, penalty, place_full,
+                           place_myopic)
+from verdhop.policies import POLICIES, DriftPlusPenalty
 from verdhop.power import HostType
 
 LINEAR = HostType("linear", cores=2, ssj_ops_100=2.0,

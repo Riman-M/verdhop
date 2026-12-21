@@ -4,9 +4,8 @@ import numpy as np
 import pytest
 
 from verdhop.engine import Site, Tasks, World, place
-from verdhop.exact import DriftPlusPenalty
 from verdhop.fast import place_fast
-from verdhop.policies import POLICIES
+from verdhop.policies import POLICIES, DriftPlusPenalty
 from verdhop.power import HostType
 
 EDGE = HostType("edge", cores=4, ssj_ops_100=4.0,
