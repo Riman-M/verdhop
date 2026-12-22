@@ -1,0 +1,11 @@
+site,role,region,coordinate_source,coordinate_key
+edge-DE,edge,DE,geonames,2950159
+edge-ES,edge,ES,geonames,3117735
+edge-NL,edge,NL,geonames,2759794
+edge-PL,edge,PL,geonames,756135
+edge-SE,edge,SE,geonames,2673730
+cloud-germanywestcentral,cloud,DE,azure-region,germanywestcentral
+cloud-spaincentral,cloud,ES,azure-region,spaincentral
+cloud-westeurope,cloud,NL,azure-region,westeurope
+cloud-polandcentral,cloud,PL,azure-region,polandcentral
+cloud-swedencentral,cloud,SE,azure-region,swedencentral

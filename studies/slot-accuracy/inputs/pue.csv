@@ -1,0 +1,11 @@
+site,pue,source
+edge-DE,1.56,Uptime Institute Global Data Center Survey 2024 (global average annual PUE)
+edge-ES,1.56,Uptime Institute Global Data Center Survey 2024 (global average annual PUE)
+edge-NL,1.56,Uptime Institute Global Data Center Survey 2024 (global average annual PUE)
+edge-PL,1.56,Uptime Institute Global Data Center Survey 2024 (global average annual PUE)
+edge-SE,1.56,Uptime Institute Global Data Center Survey 2024 (global average annual PUE)
+cloud-germanywestcentral,1.185,Microsoft reported actual PUE for EMEA (no Germany fact sheet with a PUE found)
+cloud-spaincentral,1.185,Microsoft reported actual PUE for EMEA (Spain fact sheet gives only a design PUE of 1.12; not yet in operation)
+cloud-westeurope,1.158,Microsoft Netherlands (West Europe) fact sheet Jan to Dec 2022
+cloud-polandcentral,1.185,Microsoft reported actual PUE for EMEA (Poland fact sheet gives only a design PUE of 1.12; not yet in operation)
+cloud-swedencentral,1.172,Microsoft Sweden (Sweden Central) fact sheet Jan to Dec 2022

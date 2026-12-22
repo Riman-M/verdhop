@@ -81,3 +81,12 @@ All tables and figures for this study are produced from these files by scripts i
 ## Stopping rules
 
 A missing input, a missing carbon hour, a capacity overrun in either model, or a mismatch in the exact-equality test stops the run with a message. I do not repeat a run with different settings unless the change is written into this plan with its date and reason.
+
+## Changes
+
+21 December 2026, while preparing the inputs and before any run:
+
+- Latency table. The table is taken from the Markdown source of Microsoft's page in the MicrosoftDocs/azure-docs repository instead of being typed in, and check_latency_table.py compares every value with the page. The page, the window (30 days ending 30 July 2026) and the fit are as planned. Reason: the 19 European regions give 342 directed values, and reading them from the page source removes typing errors.
+- Cloud coordinates. Six of the 19 regions (Austria East, Belgium Central, Denmark East, Italy North, Poland Central, Spain Central) are missing from the public list-locations copy used in the offloading study. All 19 are read from the list-locations cache in Microsoft's Terraform module Azure/terraform-azurerm-avm-utl-regions; the 13 regions in both copies agree.
+- Spain Central longitude. The published point (40.4259, 3.4209) lies in the Mediterranean Sea, while the published physical location is Madrid. I use longitude -3.4209 and record the published value in inputs/coordinate-corrections.csv. The reason is geographic and does not depend on any latency value. fit_latency.py also writes the fit with the published value, for the record.
+- Cloud PUE. The Spain and Poland fact sheets give only a design PUE (1.12) for regions not yet in operation, and I found no Germany fact sheet with a PUE. I read the rule above as meaning a measured fact sheet value, as in the offloading study, so these three sites use Microsoft's reported actual PUE for EMEA (1.185).
