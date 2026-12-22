@@ -1,0 +1,11 @@
+site,role,region,label,latitude,longitude
+edge-DE,edge,DE,"Berlin, DE",52.52437,13.41053
+edge-ES,edge,ES,"Madrid, ES",40.4165,-3.70256
+edge-NL,edge,NL,"Amsterdam, NL",52.37403,4.88969
+edge-PL,edge,PL,"Warsaw, PL",52.22977,21.01178
+edge-SE,edge,SE,"Stockholm, SE",59.32938,18.06871
+cloud-germanywestcentral,cloud,DE,germanywestcentral,50.110924,8.682127
+cloud-spaincentral,cloud,ES,spaincentral,40.4259,-3.4209
+cloud-westeurope,cloud,NL,westeurope,52.3667,4.9
+cloud-polandcentral,cloud,PL,polandcentral,52.23334,21.01666
+cloud-swedencentral,cloud,SE,swedencentral,60.67488,17.14127
