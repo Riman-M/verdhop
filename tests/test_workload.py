@@ -1,5 +1,7 @@
 """Workload sources, local-peak fleets and the command line."""
 
+import tomllib
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -10,6 +12,7 @@ from verdhop.config import ConfigError, load_scenario
 from verdhop.engine import account, place
 from verdhop.policies import POLICIES
 from verdhop.workload import WorkloadError
+from verdhop.workload import azure_selection as selection
 
 TASK_CSV = '\n[workload]\nsource = "task-csv"\nfile = "tasks.csv"\n'
 
@@ -234,6 +237,69 @@ def test_azure_days_must_fit_the_window(folder):
     text = azure_folder(folder).replace("hours = 48", "hours = 30")
     with pytest.raises(WorkloadError, match="need 48 hours"):
         load_scenario(write(folder, text + AZURE))
+
+
+def selected_counts(folder, lo, hi, days=(1, 2)):
+    total = 0
+    for d in days:
+        arr = pd.read_parquet(folder / "prepared" / f"arrivals-d{d:02d}.parquet")
+        t = (d - days[0]) * 1440 + arr["minute"]
+        total += int(arr["count"][(t >= lo) & (t <= hi)].sum())
+    return total
+
+
+def test_azure_minutes_select_and_shift_arrivals(folder):
+    text = azure_folder(folder)
+    t = load_scenario(write(folder, text + AZURE + "minutes = [1500, 1679]\n")).tasks
+    assert len(t) == selected_counts(folder, 1500, 1679)
+    assert t.arrival_s.min() >= 0 and t.arrival_s.max() < 180 * 60
+    assert set(np.round(t.work_s, 6)) <= {3.0, 0.5, 80.0, 0.15}  # all from day 2
+
+
+def test_azure_selected_minutes_need_only_their_own_hours(folder):
+    text = azure_folder(folder).replace("hours = 48", "hours = 3")
+    one_day = AZURE.replace("days = [1, 2]", "days = [1, 1]")
+    t = load_scenario(write(folder, text + one_day + "minutes = [0, 179]\n")).tasks
+    assert len(t) == selected_counts(folder, 0, 179, days=(1,))
+    with pytest.raises(WorkloadError, match="need 4 hours"):
+        load_scenario(write(folder, text + one_day + "minutes = [0, 239]\n"))
+
+
+def test_azure_long_functions_are_dropped_and_reported(folder):
+    text = azure_folder(folder)
+    table = tomllib.loads(AZURE + "max_avg_duration_s = 30\n")["workload"]
+    kept, summary = selection(table, folder)
+    every, _ = selection(tomllib.loads(AZURE)["workload"], folder)
+    long_rows = every["avg_duration_ms"] > 30000
+    assert summary["functions_dropped_long"] == 2          # f3 on day 1 and on day 2
+    assert summary["invocations_dropped_long"] == int(every["count"][long_rows].sum())
+    assert summary["invocations_kept"] == int(kept["count"].sum()) == summary["invocations_total"] - summary["invocations_dropped_long"]
+    assert np.isclose(summary["dropped_share"], summary["invocations_dropped_long"] / summary["invocations_total"])
+    assert np.isclose(summary["core_seconds_kept"], (kept["count"] * kept["avg_duration_ms"]).sum() / 1000)
+    t = load_scenario(write(folder, text + AZURE + "max_avg_duration_s = 30\n")).tasks
+    assert len(t) == summary["invocations_kept"] and t.work_s.max() < 30
+
+
+def test_azure_fraction_from_the_selection_meets_a_target(folder):
+    text = azure_folder(folder)
+    _, summary = selection(tomllib.loads(AZURE)["workload"], folder)
+    target = 0.25 * summary["core_seconds_kept"]
+    fraction = target / summary["core_seconds_kept"]
+    t = load_scenario(write(folder, text + AZURE.replace("fraction = 1.0", f"fraction = {fraction}"))).tasks
+    assert abs(t.work_s.sum() / target - 1) < 0.3
+
+
+@pytest.mark.parametrize("extra, message", [
+    ("minutes = [10, 5]", "first <= last"),
+    ("minutes = [0, 2880]", "lie in \\[0, 2879\\]"),
+    ("minutes = 5", "\\[first, last\\]"),
+    ("max_avg_duration_s = 0", "greater than 0"),
+    ("max_avg = 10", "unknown key"),
+])
+def test_azure_selection_mistakes_stop(folder, extra, message):
+    text = azure_folder(folder)
+    with pytest.raises(WorkloadError, match=message):
+        load_scenario(write(folder, text + AZURE + extra + "\n"))
 
 
 # local-peak fleets

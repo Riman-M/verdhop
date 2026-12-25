@@ -3,7 +3,9 @@
     task-csv               a file of tasks: arrival_s, home_site, work_s, bytes, budget_ms
     synthetic              Poisson arrivals at each home site
     azure-functions-2019   the Azure Functions 2019 trace, prepared once by
-                           "verdhop prepare-azure" (see verdhop.azure)
+                           "verdhop prepare-azure" (see verdhop.azure); optional
+                           keys select a range of minutes and drop functions
+                           whose average duration is above a limit
 
 Homes are edge sites. A task arriving at arrival_s seconds after the scenario
 start goes in slot floor(arrival_s / slot_s); every arrival must fall inside
@@ -142,25 +144,42 @@ def synthetic(table, sites, slot_s, window_s) -> Tasks:
                    slot_s, window_s, tiebreak)
 
 
-def azure_functions(table, base: Path, sites, slot_s, window_s) -> Tasks:
-    _keys(table, ("source", "dir", "days", "fraction", "seed", "bytes", "allowance_ms"))
+AZURE_KEYS = ("source", "dir", "days", "fraction", "seed", "bytes", "allowance_ms")
+AZURE_OPTIONAL = ("minutes", "max_avg_duration_s")
+
+
+def _pair(value, where, minimum):
+    if (not isinstance(value, list) or len(value) != 2
+            or not all(isinstance(v, int) and not isinstance(v, bool) for v in value)
+            or not minimum <= value[0] <= value[1]):
+        raise WorkloadError(f"{where} must be [first, last], whole numbers with "
+                            f"{minimum} <= first <= last")
+    return value
+
+
+def azure_selection(table, base: Path):
+    """The trace invocations a workload table selects, before thinning.
+
+    Returns (joined, summary). joined has one row per function and minute
+    with a non-zero count: day, minute, function_id, count, function_key,
+    app_hash, avg_duration_ms and t_minute, the minute counted from the
+    first selected minute. summary gives the invocations and functions in
+    the selected minutes, those dropped for an average duration above
+    max_avg_duration_s, the share dropped, and the offered core-seconds on
+    the reference core of the invocations kept. The selection uses the
+    prepared trace only.
+    """
+    _keys(table, AZURE_KEYS, AZURE_OPTIONAL)
     folder = base / str(table["dir"])
-    days = table["days"]
-    if (not isinstance(days, list) or len(days) != 2
-            or not all(isinstance(d, int) and not isinstance(d, bool) for d in days)
-            or not 1 <= days[0] <= days[1]):
-        raise WorkloadError("[workload] days must be [first, last], whole numbers with first <= last")
-    first, last = days
-    fraction = _number(table["fraction"], "[workload] fraction", 0.0, strict=True)
-    if fraction > 1:
-        raise WorkloadError("[workload] fraction must be at most 1")
-    seed = _integer(table["seed"], "[workload] seed", 0)
-    values = _bytes_values(table["bytes"])
-    allowance = _number(table["allowance_ms"], "[workload] allowance_ms", 0.0)
-    span_s = (last - first + 1) * MINUTES_PER_DAY * SECONDS_PER_MINUTE
-    if span_s > window_s:
-        raise WorkloadError(f"[workload] days {first} to {last} need {span_s / 3600:g} hours; "
-                            f"the scenario window has {window_s / 3600:g}")
+    first, last = _pair(table["days"], "[workload] days", 1)
+    span = (last - first + 1) * MINUTES_PER_DAY
+    lo, hi = _pair(table.get("minutes", [0, span - 1]), "[workload] minutes", 0)
+    if hi >= span:
+        raise WorkloadError(f"[workload] minutes must lie in [0, {span - 1}] for days {first} to {last}")
+    limit_ms = np.inf
+    if "max_avg_duration_s" in table:
+        limit_ms = _number(table["max_avg_duration_s"], "[workload] max_avg_duration_s",
+                           0.0, strict=True) * 1000.0
 
     fn_parts, arr_parts = [], []
     for day in range(first, last + 1):
@@ -175,35 +194,71 @@ def azure_functions(table, base: Path, sites, slot_s, window_s) -> Tasks:
     functions = pd.concat(fn_parts, ignore_index=True)
     arrivals = pd.concat(arr_parts, ignore_index=True)
 
-    homes = sorted(_edge_homes(sites).values())
-    rng = np.random.default_rng([seed, 1])
-    apps = np.sort(functions["app_hash"].unique())
-    app_home = dict(zip(apps, np.asarray(homes)[rng.integers(0, len(homes), len(apps))]))
-    keys = np.sort(functions["function_key"].unique())
-    rng = np.random.default_rng([seed, 2])
-    fn_bytes = dict(zip(keys, rng.choice(values, len(keys))))
-
     info = functions.set_index(["day", "function_id"])
     if not info.index.is_unique:
         raise WorkloadError(f"{folder}: a function id is listed twice in one day")
-    joined = arrivals.join(info[["function_key", "app_hash", "avg_duration_ms"]],
-                           on=["day", "function_id"])
+    t_minute = ((arrivals["day"].to_numpy(np.int64) - first) * MINUTES_PER_DAY
+                + arrivals["minute"].to_numpy(np.int64))
+    in_window = (t_minute >= lo) & (t_minute <= hi)
+    joined = arrivals[in_window].join(info[["function_key", "app_hash", "avg_duration_ms"]],
+                                      on=["day", "function_id"])
     if joined["avg_duration_ms"].isna().any():
         raise WorkloadError(f"{folder}: arrivals without a duration record")
+    joined["t_minute"] = t_minute[in_window] - lo
+
+    long_run = joined["avg_duration_ms"].to_numpy(float) > limit_ms
+    total = int(joined["count"].sum())
+    dropped = int(joined["count"][long_run].sum())
+    dropped_fn = joined.loc[long_run, ["day", "function_id"]].drop_duplicates()
+    kept = joined[~long_run].reset_index(drop=True)
+    summary = {
+        "minutes": hi - lo + 1,
+        "functions_total": len(joined[["day", "function_id"]].drop_duplicates()),
+        "functions_dropped_long": len(dropped_fn),
+        "invocations_total": total,
+        "invocations_dropped_long": dropped,
+        "dropped_share": dropped / total if total else float("nan"),
+        "invocations_kept": total - dropped,
+        "core_seconds_kept": float((kept["count"].to_numpy(float)
+                                    * kept["avg_duration_ms"].to_numpy(float)).sum() / 1000.0),
+    }
+    return kept, summary
+
+
+def azure_functions(table, base: Path, sites, slot_s, window_s) -> Tasks:
+    kept, summary = azure_selection(table, base)
+    fraction = _number(table["fraction"], "[workload] fraction", 0.0, strict=True)
+    if fraction > 1:
+        raise WorkloadError("[workload] fraction must be at most 1")
+    seed = _integer(table["seed"], "[workload] seed", 0)
+    values = _bytes_values(table["bytes"])
+    allowance = _number(table["allowance_ms"], "[workload] allowance_ms", 0.0)
+    span_s = summary["minutes"] * SECONDS_PER_MINUTE
+    if span_s > window_s:
+        raise WorkloadError(f"[workload] the selected minutes need {span_s / 3600:g} hours; "
+                            f"the scenario window has {window_s / 3600:g}")
+
+    homes = sorted(_edge_homes(sites).values())
+    rng = np.random.default_rng([seed, 1])
+    apps = np.sort(kept["app_hash"].unique())
+    app_home = dict(zip(apps, np.asarray(homes)[rng.integers(0, len(homes), len(apps))]))
+    keys = np.sort(kept["function_key"].unique())
+    rng = np.random.default_rng([seed, 2])
+    fn_bytes = dict(zip(keys, rng.choice(values, len(keys))))
+
     rng = np.random.default_rng([seed, 3])
-    kept = rng.binomial(joined["count"].to_numpy(np.int64), fraction)
-    rows = np.repeat(np.arange(len(joined)), kept)
-    minute = ((joined["day"].to_numpy(np.int64) - first) * MINUTES_PER_DAY
-              + joined["minute"].to_numpy(np.int64))[rows]
+    count = rng.binomial(kept["count"].to_numpy(np.int64), fraction)
+    rows = np.repeat(np.arange(len(kept)), count)
+    minute = kept["t_minute"].to_numpy(np.int64)[rows]
     rng = np.random.default_rng([seed, 4])
     if slot_s < SECONDS_PER_MINUTE:
         offset = rng.uniform(0.0, SECONDS_PER_MINUTE, len(rows))
     else:
         offset = np.zeros(len(rows))
     arrival = minute * SECONDS_PER_MINUTE + offset
-    work = joined["avg_duration_ms"].to_numpy(float)[rows] / 1000.0
-    home = joined["app_hash"].map(app_home).to_numpy()[rows]
-    nbytes = joined["function_key"].map(fn_bytes).to_numpy(float)[rows]
+    work = kept["avg_duration_ms"].to_numpy(float)[rows] / 1000.0
+    home = kept["app_hash"].map(app_home).to_numpy()[rows]
+    nbytes = kept["function_key"].map(fn_bytes).to_numpy(float)[rows]
     tiebreak = rng.random(len(rows))
     return _finish(arrival, home, work, nbytes, work * 1000.0 + allowance,
                    slot_s, window_s, tiebreak)
