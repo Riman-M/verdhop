@@ -44,12 +44,16 @@ def peak_memory_mib():
                         ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
         counters = Counters()
         counters.cb = ctypes.sizeof(Counters)
-        kernel32 = ctypes.windll.kernel32
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.GetCurrentProcess.argtypes = []
         kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters),
+                                                     wintypes.DWORD]
+        kernel32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
         ok = kernel32.K32GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters),
                                               counters.cb)
         if not ok:
-            sys.exit("ERROR: Windows did not report the process memory")
+            sys.exit(f"ERROR: Windows did not report the process memory (error {ctypes.get_last_error()})")
         return counters.PeakWorkingSetSize / 2**20
     import resource
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
