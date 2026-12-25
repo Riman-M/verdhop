@@ -1,6 +1,7 @@
 """LaTeX tables and quoted values for the slot accuracy results.
 
-Reads results/slot-accuracy/runs.csv, comparison.csv and summary.csv and
+Reads results/slot-accuracy/runs.csv, comparison.csv, summary.csv and
+machine.csv (from record_machine.py) and
 writes, in results/slot-accuracy/tables/:
 
     rejection-difference.tex     slotted minus event-level rejection rate (percentage points)
@@ -98,6 +99,20 @@ def grid_table(summary, column, scale, decimals, stem, caption):
     (OUT / f"{stem}.tex").write_text("\n".join(lines), encoding="utf-8")
 
 
+LATEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "_": r"\_",
+                 "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}"}
+
+
+def latex_text(value):
+    return "".join(LATEX_SPECIAL.get(char, char) for char in value)
+
+
+def machine_text():
+    m = load("machine.csv").iloc[0]
+    return (f"{latex_text(str(m['processor_name']))}, {m['physical_cores']} cores, {m['memory_gib']:g} GiB of memory, "
+            f"{m['os']}, Python {m['python']}, NumPy {m['numpy']}, Numba {m['numba']}")
+
+
 def runtime_table(comparison):
     event = (comparison.drop_duplicates(["family", "load", "seed", "policy"])
              .groupby(["family", "load"])["runtime_event_s"].mean())
@@ -105,7 +120,8 @@ def runtime_table(comparison):
     lines = [r"\begin{table}[t]", r"\centering", r"\small",
              r"\caption{Mean runtime in seconds of one placement with its accounting, over the three "
              r"policies and five seeds, and the ratio of the event-level runtime to the slotted "
-             r"runtime at 1 s slots. Both models ran in one process on the same machine.}",
+             r"runtime at 1 s slots. Both models ran in one process on the same machine ("
+             + machine_text() + ").}",
              r"\label{tab:slot-runtime}",
              r"\begin{tabular}{llrrrrr}", r"\toprule",
              r" & & & \multicolumn{3}{c}{Slotted} & \\", r"\cmidrule(lr){4-6}",
