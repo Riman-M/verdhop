@@ -110,6 +110,16 @@ def test_unknown_workload_source_stops(folder):
         load_scenario(write(folder, SCENARIO + '\n[workload]\nsource = "google"\n'))
 
 
+def test_synthetic_arrivals_can_stop_before_the_window_ends(folder):
+    text = SCENARIO + SYNTHETIC + "arrival_window_s = 3600\n"
+    t = load_scenario(write(folder, text)).tasks
+    full = load_scenario(write(folder, SCENARIO + SYNTHETIC)).tasks
+    assert t.arrival_s.max() < 3600 and full.arrival_s.max() > 3600
+    assert abs(len(t) / (0.7 * 3600) - 1) < 0.1
+    with pytest.raises(WorkloadError, match="longer than the scenario window"):
+        load_scenario(write(folder, SCENARIO + SYNTHETIC + "arrival_window_s = 20000\n"))
+
+
 # Azure Functions 2019
 
 FUNCTIONS = [  # owner, app, function, trigger, average ms (None: no duration record)

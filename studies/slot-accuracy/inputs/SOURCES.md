@@ -36,3 +36,13 @@ All files in this folder were prepared on 21 December 2026, before any run of th
 - West Europe: 1.158, Microsoft fact sheet "Netherlands (West Europe)", January to December 2022, https://datacenters.microsoft.com/globe/pdfs/sustainability/factsheets/Netherlands%20(West%20Europe).pdf
 - Sweden Central: 1.172, Microsoft fact sheet "Sweden (Sweden Central)", January to December 2022, https://datacenters.microsoft.com/globe/pdfs/sustainability/factsheets/Sweden%20(Sweden%20Central).pdf
 - Spain Central and Poland Central: the fact sheets (https://datacenters.microsoft.com/wp-content/uploads/2024/08/Spain%20(Spain%20Central).pdf and .../Poland%20(Poland%20Central).pdf) give only a design PUE of 1.12 and state that the region was not yet in operation. Germany West Central: no Germany fact sheet with a PUE was found. These three use 1.185, Microsoft's reported actual PUE for EMEA (Microsoft Azure blog, "How Microsoft measures datacenter water and energy use to improve Azure cloud sustainability", April 2022; the value is read from its chart and reported in the press at the time).
+
+## CarbonCast lifecycle emissions (not in Git)
+
+- Files: DE, ES, NL, PL and SE _lifecycle_emissions.csv from https://github.com/carbonfirst/CarbonCast, folder data/<REGION>/, at commit 12d6989beb30d2d1a48ea8ef8c0c83745d4dac9d (18 June 2024; Apache-2.0 licence). The study reads the carbon_intensity column for the twelve hours from 2021-07-05 00:00 UTC.
+- Place them in data/carboncast/. cells.py stops unless each file has the Git blob id it holds for that commit (line endings are read as LF, so a copy saved with Windows line endings also passes).
+
+## Azure Functions 2019 trace (not in Git)
+
+- Source: https://github.com/Azure/AzurePublicDataset/releases/download/dataset-functions-2019/azurefunctions_dataset2019_azurefunctions-dataset2019.tar.xz, extracted to data/raw/azure-functions-2019/.
+- Day 1 is prepared with: verdhop prepare-azure --trace-dir data/raw/azure-functions-2019 --days 1 --out-dir data/azure-functions-2019. The preparation keeps 45,217 functions and 895,693,876 invocations of day 1 and drops a share of 0.0155 of the invocations for lack of a duration record (data/azure-functions-2019/prepare-summary.csv).

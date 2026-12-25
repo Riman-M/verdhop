@@ -1,7 +1,8 @@
 """Tasks for a scenario, from one of three sources.
 
     task-csv               a file of tasks: arrival_s, home_site, work_s, bytes, budget_ms
-    synthetic              Poisson arrivals at each home site
+    synthetic              Poisson arrivals at each home site, over the whole
+                           window or over its first arrival_window_s seconds
     azure-functions-2019   the Azure Functions 2019 trace, prepared once by
                            "verdhop prepare-azure" (see verdhop.azure); optional
                            keys select a range of minutes and drop functions
@@ -118,8 +119,15 @@ def _work_draw(spec, rng, n):
 
 
 def synthetic(table, sites, slot_s, window_s) -> Tasks:
-    _keys(table, ("source", "seed", "rate_per_s", "work_s", "bytes", "allowance_ms"))
+    _keys(table, ("source", "seed", "rate_per_s", "work_s", "bytes", "allowance_ms"),
+          ("arrival_window_s",))
     seed = _integer(table["seed"], "[workload] seed", 0)
+    span_s = window_s
+    if "arrival_window_s" in table:
+        span_s = _number(table["arrival_window_s"], "[workload] arrival_window_s", 0.0, strict=True)
+        if span_s > window_s:
+            raise WorkloadError(f"[workload] arrival_window_s = {span_s:g} is longer than "
+                                f"the scenario window ({window_s:g} s)")
     rates = table["rate_per_s"]
     if not isinstance(rates, dict) or not rates:
         raise WorkloadError("[workload] rate_per_s must be a table of edge site = arrivals per second")
@@ -133,8 +141,8 @@ def synthetic(table, sites, slot_s, window_s) -> Tasks:
     for name in sorted(rates, key=lambda n: homes[n]):
         rate = _number(rates[name], f"[workload] rate_per_s {name}", 0.0)
         rng = np.random.default_rng([seed, homes[name]])
-        n = rng.poisson(rate * window_s)
-        arrival = rng.uniform(0.0, window_s, n)
+        n = rng.poisson(rate * span_s)
+        arrival = rng.uniform(0.0, span_s, n)
         work = _work_draw(table["work_s"], rng, n)
         nbytes = rng.choice(values, n)
         parts.append((arrival, np.full(n, homes[name]), work, nbytes))
