@@ -219,6 +219,9 @@ def test_azure_arrivals_stay_in_their_minute_at_shorter_slots(folder):
     assert len(t10) == len(t60)
     assert np.array_equal(np.sort(t10.slot // 6), np.sort(t60.slot))
     assert len(np.unique(t10.slot % 6)) == 6  # spread across the minute
+    # the same tasks at every slot length
+    for name in ("arrival_s", "work_s", "home", "nbytes", "budget_ms"):
+        assert np.array_equal(getattr(t10, name), getattr(t60, name))
 
 
 def test_azure_thinning_is_seeded(folder):

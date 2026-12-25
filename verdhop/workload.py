@@ -259,10 +259,9 @@ def azure_functions(table, base: Path, sites, slot_s, window_s) -> Tasks:
     rows = np.repeat(np.arange(len(kept)), count)
     minute = kept["t_minute"].to_numpy(np.int64)[rows]
     rng = np.random.default_rng([seed, 4])
-    if slot_s < SECONDS_PER_MINUTE:
-        offset = rng.uniform(0.0, SECONDS_PER_MINUTE, len(rows))
-    else:
-        offset = np.zeros(len(rows))
+    # Spread within the minute whatever the slot length, so that every slot
+    # length and the event-level model see the same arrival times.
+    offset = rng.uniform(0.0, SECONDS_PER_MINUTE, len(rows))
     arrival = minute * SECONDS_PER_MINUTE + offset
     work = kept["avg_duration_ms"].to_numpy(float)[rows] / 1000.0
     home = kept["app_hash"].map(app_home).to_numpy()[rows]
