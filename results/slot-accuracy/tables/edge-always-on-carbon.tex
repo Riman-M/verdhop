@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Relative difference in attributed carbon with the edge fleet always on, slotted against event-level, in percent. Values are means over five seeds; across this table the seeds differ by at most 9.0.}
+\label{tab:slot-edge-always-on-carbon}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Local only} & \multicolumn{3}{c}{Latency greedy} & \multicolumn{3}{c}{Carbon greedy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Family & Load & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s \\
+\midrule
+Sub-second & 0.3 & $-$0.4 & $-$0.9 & $-$1.1 & $-$0.4 & $-$0.9 & $-$1.1 & $+$0.2 & $+$1.4 & $+$5.4 \\
+ & 0.6 & $+$0.5 & $+$1.3 & $+$1.7 & $+$0.2 & $+$1.0 & $+$1.4 & $+$1.9 & $+$6.9 & $+$9.3 \\
+ & 0.9 & $+$1.0 & $+$1.7 & $+$1.9 & $-$8.8 & $-$12.7 & $-$13.1 & $+$2.4 & $+$3.3 & $+$3.3 \\
+\addlinespace
+Ten-second & 0.3 & 0.0 & $-$0.1 & $-$0.4 & 0.0 & $-$0.1 & $-$0.4 & 0.0 & $-$0.3 & $-$0.5 \\
+ & 0.6 & 0.0 & $+$0.1 & $+$0.6 & 0.0 & $+$0.1 & $+$0.5 & $-$0.1 & $-$0.6 & $-$0.9 \\
+ & 0.9 & $+$0.1 & $+$0.5 & $+$1.1 & 0.0 & 0.0 & $+$0.1 & 0.0 & $-$0.9 & $-$1.2 \\
+\addlinespace
+Minutes & 0.3 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & $-$0.2 \\
+ & 0.6 & 0.0 & 0.0 & $+$0.1 & 0.0 & 0.0 & 0.0 & 0.0 & $-$0.1 & $-$0.5 \\
+ & 0.9 & 0.0 & $+$0.1 & $+$0.4 & 0.0 & 0.0 & 0.0 & 0.0 & $+$0.1 & $-$0.5 \\
+\addlinespace
+Azure trace & 0.3 & 0.0 & $+$0.1 & $+$0.2 & $-$0.1 & 0.0 & $+$0.4 & $+$2.3 & $+$2.5 & $+$3.0 \\
+ & 0.6 & $+$0.1 & $+$0.1 & $+$0.1 & $-$0.4 & $+$3.9 & $+$5.5 & $+$1.9 & $+$7.5 & $+$10.6 \\
+ & 0.9 & $+$0.1 & $+$0.1 & $+$0.1 & $+$0.5 & $+$7.8 & $+$9.0 & $+$2.8 & $+$11.2 & $+$15.2 \\
+\bottomrule
+\end{tabular}
+\end{table}

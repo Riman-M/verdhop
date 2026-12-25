@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Mean runtime in seconds of one placement with its accounting, over the three policies and five seeds, and the ratio of the event-level runtime to the slotted runtime at 1 s slots. Both models ran in one process on the same machine.}
+\label{tab:slot-runtime}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{Slotted} & \\
+\cmidrule(lr){4-6}
+Family & Load & Event-level & 1 s & 10 s & 60 s & Ratio \\
+\midrule
+Sub-second & 0.3 & 74.49 & 0.374 & 0.360 & 0.358 & 199 \\
+ & 0.6 & 153.05 & 0.759 & 0.757 & 0.738 & 202 \\
+ & 0.9 & 227.53 & 1.125 & 1.095 & 1.085 & 202 \\
+\addlinespace
+Ten-second & 0.3 & 1.44 & 0.020 & 0.009 & 0.007 & 73 \\
+ & 0.6 & 2.78 & 0.031 & 0.015 & 0.012 & 90 \\
+ & 0.9 & 4.12 & 0.044 & 0.024 & 0.019 & 94 \\
+\addlinespace
+Minutes & 0.3 & 0.12 & 0.012 & 0.003 & 0.002 & 9 \\
+ & 0.6 & 0.23 & 0.016 & 0.004 & 0.002 & 14 \\
+ & 0.9 & 0.35 & 0.020 & 0.005 & 0.003 & 18 \\
+\addlinespace
+Azure trace & 0.3 & 23.38 & 0.119 & 0.104 & 0.102 & 196 \\
+ & 0.6 & 47.06 & 0.238 & 0.219 & 0.213 & 198 \\
+ & 0.9 & 70.55 & 0.360 & 0.333 & 0.328 & 196 \\
+\bottomrule
+\end{tabular}
+\end{table}

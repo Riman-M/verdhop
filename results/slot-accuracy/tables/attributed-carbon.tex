@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Relative difference in attributed carbon with hosts off when empty, slotted against event-level, in percent. Values are means over five seeds; across this table the seeds differ by at most 53.8.}
+\label{tab:slot-attributed-carbon}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Local only} & \multicolumn{3}{c}{Latency greedy} & \multicolumn{3}{c}{Carbon greedy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Family & Load & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s \\
+\midrule
+Sub-second & 0.3 & $-$0.7 & $-$1.7 & $-$2.1 & $-$0.7 & $-$1.7 & $-$2.1 & $+$61.1 & $+$66.0 & $+$78.0 \\
+ & 0.6 & $+$0.8 & $+$2.2 & $+$2.7 & $+$0.3 & $+$1.7 & $+$2.2 & $+$14.2 & $+$23.5 & $+$28.1 \\
+ & 0.9 & $+$1.6 & $+$2.7 & $+$3.0 & $-$12.7 & $-$18.4 & $-$18.9 & $+$4.2 & $+$5.7 & $+$5.7 \\
+\addlinespace
+Ten-second & 0.3 & 0.0 & $-$0.1 & $-$0.7 & 0.0 & $-$0.1 & $-$0.7 & $-$0.8 & $-$3.4 & $-$3.4 \\
+ & 0.6 & 0.0 & $+$0.2 & $+$0.9 & 0.0 & $+$0.1 & $+$0.8 & $-$0.4 & $-$5.1 & $-$9.2 \\
+ & 0.9 & $+$0.1 & $+$0.8 & $+$1.7 & $-$0.1 & 0.0 & $+$0.1 & 0.0 & $-$1.6 & $-$1.9 \\
+\addlinespace
+Minutes & 0.3 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & $-$0.2 & $+$0.8 & $-$3.6 \\
+ & 0.6 & 0.0 & 0.0 & $+$0.1 & 0.0 & 0.0 & $+$0.1 & 0.0 & $-$0.3 & $-$4.3 \\
+ & 0.9 & 0.0 & 0.0 & $+$0.6 & $-$0.1 & $+$0.2 & $+$0.1 & 0.0 & $+$0.2 & $-$1.0 \\
+\addlinespace
+Azure trace & 0.3 & $+$1.9 & $+$2.1 & $+$2.2 & $+$1.4 & $+$1.7 & $+$2.5 & $+$116.3 & $+$170.5 & $+$172.9 \\
+ & 0.6 & $+$0.3 & $+$0.3 & $+$0.3 & $-$0.6 & $+$6.2 & $+$8.7 & $+$36.2 & $+$55.2 & $+$62.5 \\
+ & 0.9 & $+$0.2 & $+$0.3 & $+$0.2 & $+$0.8 & $+$11.5 & $+$13.4 & $+$7.5 & $+$21.1 & $+$27.4 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Rejection rate of the slotted model minus that of the event-level model, in percentage points. A negative value means that the slotted model rejects fewer tasks. Values are means over five seeds; across this table the seeds differ by at most 2.80.}
+\label{tab:slot-rejection-difference}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Local only} & \multicolumn{3}{c}{Latency greedy} & \multicolumn{3}{c}{Carbon greedy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Family & Load & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s & 1 s & 10 s & 60 s \\
+\midrule
+Sub-second & 0.3 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+ & 0.6 & $-$0.20 & $-$0.20 & $-$0.20 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+ & 0.9 & $-$6.24 & $-$7.75 & $-$7.81 & $-$0.04 & $-$0.09 & $-$0.09 & $-$0.14 & $-$0.19 & $-$0.19 \\
+\addlinespace
+Ten-second & 0.3 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+ & 0.6 & $-$0.03 & $-$0.16 & $-$0.19 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & $-$0.01 \\
+ & 0.9 & $-$0.54 & $-$3.85 & $-$6.50 & $-$0.07 & $-$1.17 & $-$1.75 & $-$0.15 & $-$1.06 & $-$1.28 \\
+\addlinespace
+Minutes & 0.3 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+ & 0.6 & 0.00 & $-$0.01 & $-$0.08 & 0.00 & 0.00 & 0.00 & 0.00 & $-$0.01 & $-$0.01 \\
+ & 0.9 & $+$0.02 & $-$0.37 & $-$2.55 & $+$0.02 & $-$0.05 & $-$0.74 & $-$0.09 & $-$0.13 & $-$0.85 \\
+\addlinespace
+Azure trace & 0.3 & $-$0.75 & $-$1.08 & $-$1.14 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+ & 0.6 & $-$3.93 & $-$3.39 & $-$2.51 & 0.00 & 0.00 & 0.00 & 0.00 & $-$0.01 & $-$0.01 \\
+ & 0.9 & $-$5.98 & $-$3.51 & $-$2.18 & $-$0.16 & $-$0.36 & $-$0.39 & $-$0.23 & $-$0.41 & $-$0.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
