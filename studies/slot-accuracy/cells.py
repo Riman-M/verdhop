@@ -95,14 +95,17 @@ def azure_table(fraction: float, seed: int) -> dict:
 
 
 def scenario_text(family: str, load: float, seed: int, slot_s: int = 60,
-                  azure_fraction: float | None = None) -> str:
+                  azure_fraction: float | None = None, arrival_s: float = ARRIVAL_S,
+                  hours: int = CARBON_HOURS) -> str:
+    """Scenario of one cell. arrival_s and hours default to the slot accuracy study;
+    the performance study changes them to scale the instance."""
     if family not in FAMILIES:
         sys.exit(f"ERROR: unknown family {family}; use one of {FAMILIES}")
     if not SITE_RTT.is_file():
         sys.exit(f"ERROR: {SITE_RTT} not found; run build_site_rtt.py first")
     sites = _sites()
     edges = list(sites.loc[sites["role"] == "edge", "site"])
-    lines = ["[simulation]", f"slot_s = {slot_s}", f'start = "{START}"', f"hours = {CARBON_HOURS}", "",
+    lines = ["[simulation]", f"slot_s = {slot_s}", f'start = "{START}"', f"hours = {hours}", "",
              "[hosts]", f"types = {_q(ROOT / 'inputs' / 'host-types.csv')}",
              f"curves = {_q(ROOT / 'inputs' / 'specpower-curves.csv')}", 'reference = "edge"', ""]
     for s in sites.itertuples():
@@ -126,7 +129,7 @@ def scenario_text(family: str, load: float, seed: int, slot_s: int = 60,
         rates = ", ".join(f'"{e}" = {rate!r}' for e in edges)
         lines += ['source = "synthetic"', f"rate_per_s = {{ {rates} }}",
                   f"work_s = {{ lognormal_mean = {math.log(MEDIAN_S[family])!r}, lognormal_sigma = {SIGMA} }}",
-                  f"arrival_window_s = {ARRIVAL_S}"]
+                  f"arrival_window_s = {arrival_s!r}"]
     lines += [f"seed = {seed}", f"bytes = {bytes_list}", f"allowance_ms = {ALLOWANCE_MS}", ""]
     return "\n".join(lines)
 
