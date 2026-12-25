@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Placement time per task in microseconds and, in parentheses, millions of tasks placed per second, by instance size (number of tasks). Medians of three runs on one machine (AMD Ryzen 5 6600H with Radeon Graphics, 6 cores, 16 GiB, Windows 11, Python 3.14.11, NumPy 2.5.5, Numba 0.68.1). Accounting is not included.}
+\label{tab:perf-throughput}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Policy & $10^3$ & $10^4$ & $10^5$ & $10^6$ & $10^7$ \\
+\midrule
+Slotted, compiled & local only & 0.125 (8) & 0.0574 (17.4) & 0.0475 (21) & 0.0505 (19.8) & 0.0514 (19.5) \\
+ & carbon greedy & 0.161 (6.21) & 0.0952 (10.5) & 0.0832 (12) & 0.0855 (11.7) & 0.0897 (11.1) \\
+\addlinespace
+Slotted, plain Python & local only & 36.1 (0.0277) & 35.3 (0.0283) & 35.2 (0.0284) & 35.6 (0.0281) & 35.4 (0.0282) \\
+ & carbon greedy & 59.3 (0.0169) & 57.5 (0.0174) & 58.2 (0.0172) & 58 (0.0172) & 57.8 (0.0173) \\
+\addlinespace
+Event-level & local only & 11.9 (0.0838) & 12.1 (0.0826) & 12.1 (0.0827) & 11.7 (0.0852) & 11.7 (0.0853) \\
+ & carbon greedy & 32.8 (0.0305) & 33 (0.0303) & 33.1 (0.0302) & 32.4 (0.0309) & 32.7 (0.0306) \\
+\bottomrule
+\end{tabular}
+\end{table}

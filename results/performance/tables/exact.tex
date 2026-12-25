@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Exact solver: tasks, decision variables, solve time of both stages and the relative gap of the carbon stage at the end. Medians of three runs.}
+\label{tab:perf-exact}
+\begin{tabular}{rrrrrl}
+\toprule
+Target & Tasks & Variables & Solve time (s) & Gap & Status \\
+\midrule
+50 & 52 & 260 & 0.006 & 0 & optimal \\
+100 & 103 & 523 & 0.008 & 0 & optimal \\
+200 & 219 & 1118 & 0.046 & $6.0 \times 10^{-6}$ & optimal \\
+400 & 427 & 2191 & 0.301 & $1.7 \times 10^{-5}$ & optimal \\
+800 & 838 & 4317 & 2.139 & $1.0 \times 10^{-4}$ & optimal \\
+\bottomrule
+\end{tabular}
+\end{table}
