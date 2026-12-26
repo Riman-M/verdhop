@@ -101,4 +101,4 @@ All runs are on the machine recorded in results/slot-accuracy/machine.csv. Each 
 
 ## Changes
 
-None yet.
+26 December 2026, before any run of this study. In Part 3, each data flow in LEAF now lasts one second from the start of its task, at a bit rate equal to the task's data size in bits, instead of lasting the whole task at its data size divided by the task length. The energy of a flow is the same either way: its data size in bits times the energy per bit. The reason is a fault I met when testing the script on a seed outside the study (seed 99): LEAF stopped with an error when it released a flow's bandwidth, because adding and removing bit rates that are not whole numbers left a rounding remainder of a few billionths of a bit per second on a link. Whole-number bit rates add and subtract exactly.

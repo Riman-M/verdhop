@@ -166,6 +166,10 @@ def account_events(world: EventWorld, tasks: Tasks, choice: np.ndarray) -> dict:
     moved = np.nonzero(placed & (choice != tasks.home))[0]
     trans_g = sum(tasks.nbytes[k] * world.net_j_per_byte
                   * world.ci_at_time(tasks.home[k], tasks.arrival_s[k]) / J_PER_KWH for k in moved)
+    trans_j = np.bincount(tasks.home[moved], weights=tasks.nbytes[moved] * world.net_j_per_byte,
+                          minlength=len(world.sites))
+    for s, row in enumerate(rows):
+        row["transmission_from_j"] = float(trans_j[s])
     n = len(tasks)
     return {
         "tasks": n,

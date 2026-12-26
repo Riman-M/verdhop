@@ -151,3 +151,16 @@ def test_agreement_with_the_slotted_engine(folder, slot_s, policy):
     assert re["carbon_transmission_g"] == pytest.approx(rs["carbon_transmission_g"], rel=1e-9)
     for a, b in zip(rs["sites"], re["sites"]):
         assert b["dynamic_it_j"] == pytest.approx(a["dynamic_it_j"], rel=1e-9, abs=1e-9)
+        assert b["transmission_from_j"] == pytest.approx(a["transmission_from_j"], rel=1e-9, abs=1e-12)
+
+
+def test_transmission_energy_is_charged_to_the_home_site():
+    # One task moves from site a to site b with 1e6 bytes at 2e-7 J per byte: 0.2 J from a, none from b.
+    sites = [Site(n, "edge", 0, LINEAR2, pue=1.0, speed=1.0, hosts=1) for n in ("a", "b")]
+    w = EventWorld(sites=sites, rtt_ms=np.zeros((2, 2)), ci=np.array([[360.0]]),
+                   net_j_per_byte=2e-7, window_s=3600.0)
+    t = Tasks(np.zeros(1, dtype=int), np.zeros(1, dtype=int), np.array([5.0]), np.array([1e6]),
+              np.array([1e9]), arrival_s=np.array([0.0]))
+    choice = place_events(w, t, lambda world, tasks, k, ok: 1)
+    r = account_events(w, t, choice)
+    assert [row["transmission_from_j"] for row in r["sites"]] == pytest.approx([0.2, 0.0])
