@@ -87,12 +87,15 @@ def bound_table(df):
 def carbon_table(df):
     lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{4pt}",
              r"\caption{Accounted carbon of the same placements, mean over the 100 instances per load, "
-             r"in grams, on the three accounting bases: dynamic energy only; idle energy of the hosts "
-             r"that are on, with hosts off when empty; and idle energy of the whole edge fleet. The last "
+             r"in grams, on the three accounting bases: dynamic energy only; dynamic plus the idle energy "
+             r"of the hosts that are on, with hosts off when empty; and dynamic plus the idle energy of the "
+             r"whole edge fleet. The last "
              r"two columns are the mean shares of tasks run at their home site and in a cloud region; "
              r"the other placed tasks ran at another edge site.}",
              r"\label{tab:pub-carbon}", r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Load & Policy & Dynamic & Hosts off when empty & Edge always on & At home & Cloud \\",
+             r" & & & Hosts off & Edge & \multicolumn{2}{c}{Share of tasks} \\",
+             r"\cmidrule(lr){6-7}",
+             r"Load & Policy & Dynamic & when empty & always on & At home & Cloud \\",
              r"\midrule"]
     for i, (load, _) in enumerate(LOADS):
         if i:
