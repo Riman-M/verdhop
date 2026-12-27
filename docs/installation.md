@@ -43,7 +43,7 @@ The tests need no data outside the repository.
 |---|---|---|
 | `test` | pytest | the tests |
 | `verify` | leafsim 0.4.2 | `studies/verification/leaf_check.py`, the cross-check with the LEAF simulator |
-| `figures` | matplotlib 3.7 or later | the `make_figure.py` scripts of the studies |
+| `figures` | matplotlib 3.7 or later | the figure scripts of the studies (`make_figure.py`, `make_inputs_figure.py`) |
 
 Install several at once, for example `pip install -e ".[test,verify,figures]"`.
 

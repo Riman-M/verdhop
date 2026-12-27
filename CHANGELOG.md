@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (27 December 2026)
+
+No change to the simulator. This release adds two figure scripts to the studies, so that the archive holds everything behind the figures of the paper on verdhop.
+
+### Added
+
+- `studies/published-policies/make_figure.py`, which draws the carbon of each published policy above the exact solver and the carbon of CarbonEdge relative to carbon greedy on the three accounting bases, with paired bootstrap intervals (`results/published-policies/figures/policies.pdf`, `results/published-policies/tables/figure-numbers.tex`).
+- `studies/slot-accuracy/make_inputs_figure.py`, which draws the hourly carbon intensity of the five regions used by the slot accuracy study (`results/slot-accuracy/figures/carbon-intensity.pdf`, `results/slot-accuracy/tables/inputs-numbers.tex`).
+
 ## 0.1.0 (27 December 2026)
 
 The first version of verdhop. It is built from the simulator code of an edge-cloud offloading study, archived as release offloading-v1 (doi 10.5281/zenodo.25175220), and carries that code's history.
