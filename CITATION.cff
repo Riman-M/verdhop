@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use verdhop, please cite it as below."
 type: software
 title: "Verdhop"
+version: "0.1.0"
+date-released: "2026-12-27"
 abstract: "Trace-driven simulator for latency-bounded, carbon-aware placement of tasks across edge sites and cloud regions."
 authors:
   - family-names: "Mandal"

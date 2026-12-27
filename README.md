@@ -1,5 +1,7 @@
 # Verdhop
 
+[![tests](https://github.com/Riman-M/verdhop/actions/workflows/tests.yml/badge.svg)](https://github.com/Riman-M/verdhop/actions/workflows/tests.yml)
+
 Verdhop is a trace-driven simulator for placing short tasks across edge sites and cloud regions under a latency budget. It accounts for the energy and carbon of every placement.
 
 Each task arrives at its home edge site. It can run there, at another edge site or in a cloud region, provided the round trip plus its execution time meets its latency budget. A hop is one such move of a task from its home site to the site that runs it. Verdhop places the tasks of a workload with a placement policy and reports how many tasks were rejected, where the rest ran and the carbon they caused.
@@ -51,6 +53,7 @@ The first command prints the sites that the scenario file describes. The second 
 | [docs/policies.md](docs/policies.md) | the built-in policies, writing a policy and the exact solver |
 | [docs/command-line.md](docs/command-line.md) | the `verdhop` command and its output columns |
 | [examples/README.md](examples/README.md) | three worked examples |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | reporting errors and changing the code |
 
 ## Studies
 
@@ -71,7 +74,7 @@ The core of verdhop was first written for an edge-cloud offloading study. That c
 
 ## Citing
 
-See [CITATION.cff](CITATION.cff). A Zenodo DOI for verdhop will be added with its first release.
+See [CITATION.cff](CITATION.cff). Each release is archived on Zenodo; the DOI will be added here after the first one.
 
 ## Licence
 

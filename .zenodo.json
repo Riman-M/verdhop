@@ -1,0 +1,21 @@
+{
+  "title": "Verdhop: a trace-driven simulator for latency-bounded, carbon-aware task placement across edge sites and cloud regions",
+  "upload_type": "software",
+  "description": "Verdhop places short tasks across edge sites and cloud regions under a latency budget and accounts for the energy and carbon of every placement. It has a slotted model compiled with Numba, an event-level reference model, five built-in placement policies, an interface for placement policies written in Python, and an exact mixed-integer solver that gives lower bounds for any policy. A scenario is one TOML file. The repository holds the studies of slot accuracy, performance, verification and two published policies, with their results.",
+  "creators": [
+    {
+      "name": "Mandal, Riman",
+      "affiliation": "School of Computer Science and Engineering, Galgotias University, Greater Noida, India"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["edge computing", "cloud computing", "carbon-aware computing", "task placement", "simulation"],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25175220",
+      "relation": "isDerivedFrom",
+      "scheme": "doi",
+      "resource_type": "software"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (27 December 2026)
 
 The first version of verdhop. It is built from the simulator code of an edge-cloud offloading study, archived as release offloading-v1 (doi 10.5281/zenodo.25175220), and carries that code's history.
 

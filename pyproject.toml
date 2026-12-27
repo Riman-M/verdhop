@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verdhop"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Trace-driven simulator for latency-bounded, carbon-aware placement of tasks across edge sites and cloud regions"
 readme = "README.md"
 license = "MIT"
@@ -28,6 +28,8 @@ verdhop = "verdhop.cli:main"
 
 [project.urls]
 Repository = "https://github.com/Riman-M/verdhop"
+Documentation = "https://github.com/Riman-M/verdhop/tree/main/docs"
+Changelog = "https://github.com/Riman-M/verdhop/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["verdhop"]
