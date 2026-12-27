@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Longest slot length, among 1, 10 and 60 s, at which the slotted model stays within 1 percentage point of the event-level rejection rate and within 1 percent of its energy and carbon, for this and every shorter slot length. The error is the largest over the three loads and three policies of the mean over five seeds. ``None'' means that 1 s slots already exceed the threshold. These thresholds were chosen after the results were known.}
+\label{tab:slot-guidance}
+\begin{tabular}{lccccc}
+\toprule
+Family & Rejections & Dynamic energy & Dynamic carbon & Hosts off when empty & Edge always on \\
+\midrule
+Sub-second & None & None & None & None & None \\
+Ten-second & 1 s & 1 s & None & 1 s & 10 s \\
+Minutes & 10 s & 10 s & 10 s & 10 s & 60 s \\
+Azure trace & None & None & None & None & None \\
+\bottomrule
+\end{tabular}
+\end{table}
