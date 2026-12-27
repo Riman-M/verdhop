@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use verdhop, please cite it as below."
+type: software
+title: "Verdhop"
+abstract: "Trace-driven simulator for latency-bounded, carbon-aware placement of tasks across edge sites and cloud regions."
+authors:
+  - family-names: "Mandal"
+    given-names: "Riman"
+    email: "mandal.riman@gmail.com"
+    affiliation: "School of Computer Science and Engineering, Galgotias University, Greater Noida, India"
+repository-code: "https://github.com/Riman-M/verdhop"
+license: MIT
+keywords:
+  - edge computing
+  - cloud computing
+  - carbon-aware computing
+  - task placement
+  - simulation

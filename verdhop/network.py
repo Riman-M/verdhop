@@ -1,6 +1,6 @@
 """Energy of moving a task's input between sites.
 
-Two models, both from the design note:
+Two models:
 - power model (primary): only the marginal term of the fixed-line core
   transmission power model, 0.03 W per Mbps (Mytton, Lunden and Malmodin,
   2024). Energy per bit is 0.03 W / 1e6 bit/s, so the link rate cancels.
