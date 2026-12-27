@@ -26,7 +26,7 @@ RESULTS = ROOT / "results" / "performance"
 OUT = RESULTS / "tables"
 SIZES = [1_000, 10_000, 100_000, 1_000_000, 10_000_000]
 EXACT_SIZES = [50, 100, 200, 400, 800]
-MODELS = [("compiled", "Slotted, compiled"), ("reference", "Slotted, plain Python"),
+MODELS = [("compiled", "Slotted, compiled"), ("reference", "Slotted, reference"),
           ("event-level", "Event-level")]
 POLICIES = [("local-only", "local only"), ("carbon-greedy", "carbon greedy")]
 LATEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "_": r"\_",
@@ -67,8 +67,8 @@ def row(s, model, policy, size):
 
 def throughput_table(s, machine):
     lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
-             r"\caption{Placement time per task in microseconds and, in parentheses, millions of "
-             r"tasks placed per second, by instance size (number of tasks). Medians of three runs "
+             r"\caption{Placement time per task in microseconds, by instance size (number of "
+             r"tasks). Medians of three runs "
              r"on one machine (" + machine + r"). Accounting is not included.}",
              r"\label{tab:perf-throughput}",
              r"\begin{tabular}{ll" + "r" * len(SIZES) + "}", r"\toprule",
@@ -79,7 +79,7 @@ def throughput_table(s, machine):
             for n in SIZES:
                 r = row(s, model, policy, n)
                 us = r["place_s"] / r["tasks"] * 1e6
-                cells.append(f"{us:.3g} ({r['tasks_per_s'] / 1e6:.3g})")
+                cells.append(f"{us:.3g}")
             name = label if j == 0 else ""
             lines.append(f"{name} & {plabel} & " + " & ".join(cells) + r" \\")
         if i < len(MODELS) - 1:

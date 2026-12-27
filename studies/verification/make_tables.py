@@ -3,7 +3,7 @@
 Reads results/verification/{engine-agreement,bound-check,leaf-check}.csv and
 results/slot-accuracy/machine.csv and writes, in results/verification/tables/:
 
-    engine-agreement.tex   compiled against plain Python slotted model, by duration family
+    engine-agreement.tex   compiled against reference engine of the slotted model, by duration family
     exact-solver.tex       the solver's outcome on the bound check instances, by load
     bound-check.tex        each policy against the solver, by load
     leaf-check.tex         verdhop's event-level model against LEAF, by load
@@ -92,7 +92,7 @@ def write(name, lines):
 
 def engine_table(ea, machine):
     lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{4pt}",
-             r"\caption{Compiled against plain Python version of the slotted model: tasks per run "
+             r"\caption{Compiled against reference engine of the slotted model: tasks per run "
              r"(arrivals in the first 30 minutes), pairs of runs (3 loads, 5 seeds, 3 slot lengths and "
              r"5 policies per family), pairs in agreement, the largest number of tasks placed "
              r"differently, and the largest relative difference in the capacity ledger and in the "
@@ -161,7 +161,7 @@ def bound_table(bc):
 
 
 def leaf_table(lk, cases):
-    lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{4pt}",
+    lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
              r"\caption{The event-level model against LEAF 0.4.2, ten cases per load over one hour "
              r"on five edge sites: tasks per case, tasks rejected and tasks placed away from home, the "
              r"largest relative difference in dynamic energy (per site) and network energy (per home "
