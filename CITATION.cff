@@ -4,6 +4,14 @@ type: software
 title: "Verdhop"
 version: "0.1.0"
 date-released: "2026-12-27"
+doi: "10.5281/zenodo.25677574"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25677574"
+    description: "All versions of verdhop"
+  - type: doi
+    value: "10.5281/zenodo.25677575"
+    description: "Version 0.1.0"
 abstract: "Trace-driven simulator for latency-bounded, carbon-aware placement of tasks across edge sites and cloud regions."
 authors:
   - family-names: "Mandal"

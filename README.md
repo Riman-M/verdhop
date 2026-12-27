@@ -1,6 +1,7 @@
 # Verdhop
 
 [![tests](https://github.com/Riman-M/verdhop/actions/workflows/tests.yml/badge.svg)](https://github.com/Riman-M/verdhop/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25677574.svg)](https://doi.org/10.5281/zenodo.25677574)
 
 Verdhop is a trace-driven simulator for placing short tasks across edge sites and cloud regions under a latency budget. It accounts for the energy and carbon of every placement.
 
@@ -74,7 +75,7 @@ The core of verdhop was first written for an edge-cloud offloading study. That c
 
 ## Citing
 
-See [CITATION.cff](CITATION.cff). Each release is archived on Zenodo; the DOI will be added here after the first one.
+Each release is archived on Zenodo. To cite verdhop in general, use the DOI for all versions, [10.5281/zenodo.25677574](https://doi.org/10.5281/zenodo.25677574). To cite the exact code you ran, use the DOI of that release; version 0.1.0 is [10.5281/zenodo.25677575](https://doi.org/10.5281/zenodo.25677575). [CITATION.cff](CITATION.cff) holds the details.
 
 ## Licence
 
