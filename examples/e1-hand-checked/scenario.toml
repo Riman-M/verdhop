@@ -1,0 +1,49 @@
+# Example E1: a case small enough to check by hand (see README.md).
+
+[simulation]
+slot_s = 60
+start = "2021-07-05T00:00:00Z"
+hours = 2
+
+[hosts]
+types = "hosts/host-types.csv"
+curves = "hosts/curves.csv"
+reference = "edge-linear"
+
+[[site]]
+name = "edge-DE"
+role = "edge"
+region = "DE"
+host = "edge-linear"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "edge-SE"
+role = "edge"
+region = "SE"
+host = "edge-linear"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "cloud-SE"
+role = "cloud"
+region = "SE"
+host = "edge-linear"
+pue = 1.172
+hosts = "on-demand"
+
+[latency]
+file = "rtt.csv"
+
+[carbon]
+source = "hourly-csv"
+file = "carbon.csv"
+
+[network]
+model = "power"
+
+[workload]
+source = "task-csv"
+file = "tasks.csv"

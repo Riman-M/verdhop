@@ -1,0 +1,115 @@
+# Example E2: one hour of the Azure Functions 2019 trace on five European edge sites
+# and five Azure regions (see README.md). Paths are relative to this file.
+
+[simulation]
+slot_s = 60
+start = "2021-07-05T00:00:00Z"
+hours = 3
+
+[hosts]
+types = "../../inputs/host-types.csv"
+curves = "../../inputs/specpower-curves.csv"
+reference = "edge"
+
+[[site]]
+name = "edge-DE"
+role = "edge"
+region = "DE"
+host = "edge"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "edge-ES"
+role = "edge"
+region = "ES"
+host = "edge"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "edge-NL"
+role = "edge"
+region = "NL"
+host = "edge"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "edge-PL"
+role = "edge"
+region = "PL"
+host = "edge"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "edge-SE"
+role = "edge"
+region = "SE"
+host = "edge"
+pue = 1.56
+hosts = 1
+
+[[site]]
+name = "cloud-germanywestcentral"
+role = "cloud"
+region = "DE"
+host = "cloud"
+pue = 1.185
+hosts = "on-demand"
+
+[[site]]
+name = "cloud-spaincentral"
+role = "cloud"
+region = "ES"
+host = "cloud"
+pue = 1.185
+hosts = "on-demand"
+
+[[site]]
+name = "cloud-westeurope"
+role = "cloud"
+region = "NL"
+host = "cloud"
+pue = 1.158
+hosts = "on-demand"
+
+[[site]]
+name = "cloud-polandcentral"
+role = "cloud"
+region = "PL"
+host = "cloud"
+pue = 1.185
+hosts = "on-demand"
+
+[[site]]
+name = "cloud-swedencentral"
+role = "cloud"
+region = "SE"
+host = "cloud"
+pue = 1.172
+hosts = "on-demand"
+
+[latency]
+file = "../../results/slot-accuracy/site-rtt.csv"
+
+[carbon]
+source = "carboncast"
+dir = "../../data/carboncast"
+files = "{region}_lifecycle_emissions.csv"
+column = "carbon_intensity"
+
+[network]
+model = "power"
+
+[workload]
+source = "azure-functions-2019"
+dir = "../../data/azure-functions-2019"
+days = [1, 1]
+minutes = [0, 59]
+max_avg_duration_s = 3600
+fraction = 0.009533
+seed = 1
+bytes = [1000, 150528, 6220800]
+allowance_ms = 40

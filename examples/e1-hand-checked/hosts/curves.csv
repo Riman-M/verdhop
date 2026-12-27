@@ -1,0 +1,3 @@
+host_type,load_pct,watts
+edge-linear,0,230
+edge-linear,100,420

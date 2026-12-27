@@ -1,0 +1,6 @@
+arrival_s,home_site,work_s,bytes,budget_ms
+0,edge-DE,120,1000,120010
+30,edge-DE,60,150528,61000
+60,edge-SE,45,1000,45005
+600,edge-DE,20,6220800,20021
+3590,edge-SE,90,1000,91000

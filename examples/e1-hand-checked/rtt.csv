@@ -1,0 +1,10 @@
+from_site,to_site,rtt_ms
+edge-DE,edge-DE,0.0
+edge-DE,edge-SE,20.181498
+edge-DE,cloud-SE,22.277215
+edge-SE,edge-DE,20.181498
+edge-SE,edge-SE,0.0
+edge-SE,cloud-SE,9.194466
+cloud-SE,edge-DE,22.277215
+cloud-SE,edge-SE,9.194466
+cloud-SE,cloud-SE,0.0
