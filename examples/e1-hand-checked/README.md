@@ -6,8 +6,10 @@ Five tasks, two edge sites and one cloud region over two hours. Every number tha
 
 ```
 verdhop check examples/e1-hand-checked/scenario.toml
-verdhop run examples/e1-hand-checked/scenario.toml --policy carbon-greedy --out e1-results.csv
+verdhop run examples/e1-hand-checked/scenario.toml --policy carbon-greedy --out data/examples/e1-results.csv
 ```
+
+The results file goes to `data/examples/`, which Git ignores, so a run leaves nothing to commit.
 
 ## Inputs
 

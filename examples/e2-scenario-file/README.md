@@ -17,10 +17,10 @@ The site list, PUE values and round-trip times come from the slot accuracy study
 
 ```
 verdhop check examples/e2-scenario-file/scenario.toml
-verdhop run examples/e2-scenario-file/scenario.toml --policy local-only --policy latency-greedy --policy carbon-greedy --policy cloud-only --out e2-results.csv
+verdhop run examples/e2-scenario-file/scenario.toml --policy local-only --policy latency-greedy --policy carbon-greedy --policy cloud-only --out data/examples/e2-results.csv
 ```
 
-`verdhop run` places the tasks with each policy in turn and writes one row per policy. Add `--model event-level` to use the event-level model instead of the slotted one, `--engine reference` to use the plain Python version of the slotted model, and `--policy drift-plus-penalty --v 50 --target 0.6` for the drift-plus-penalty policy.
+`verdhop run` places the tasks with each policy in turn and writes one row per policy, here to `data/examples/`, which Git ignores. Add `--model event-level` to use the event-level model instead of the slotted one, `--engine reference` to use the plain Python version of the slotted model, and `--policy drift-plus-penalty --v 50 --target 0.6` for the drift-plus-penalty policy.
 
 ## The scenario
 

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Accounted carbon of the same placements, mean over the 100 instances per load, in grams, on the three accounting bases: dynamic energy only; idle energy of the hosts that are on, with hosts off when empty; and idle energy of the whole edge fleet. The last two columns are the mean shares of tasks run at their home site and in a cloud region; the other placed tasks ran at another edge site.}
+\label{tab:pub-carbon}
+\begin{tabular}{llrrrrr}
+\toprule
+Load & Policy & Dynamic & Hosts off when empty & Edge always on & At home & Cloud \\
+\midrule
+0.3 & Carbon greedy & 0.383 & 4.209 & 629.18 & 0.395 & 0.0000 \\
+ & CarbonEdge & 0.392 & 4.068 & 629.19 & 0.394 & 0.0000 \\
+ & GreenWhisk (text) & 0.851 & 10.787 & 629.65 & 0.316 & 0.0000 \\
+ & GreenWhisk (pseudocode) & 0.538 & 8.333 & 629.34 & 0.328 & 0.0000 \\
+\addlinespace
+0.6 & Carbon greedy & 1.809 & 10.392 & 630.61 & 0.322 & 0.0000 \\
+ & CarbonEdge & 1.895 & 10.679 & 630.70 & 0.322 & 0.0000 \\
+ & GreenWhisk (text) & 2.256 & 15.310 & 631.06 & 0.298 & 0.0001 \\
+ & GreenWhisk (pseudocode) & 1.889 & 15.281 & 630.69 & 0.292 & 0.0000 \\
+\addlinespace
+0.9 & Carbon greedy & 4.073 & 22.049 & 632.88 & 0.281 & 0.0000 \\
+ & CarbonEdge & 4.169 & 21.598 & 632.97 & 0.281 & 0.0000 \\
+ & GreenWhisk (text) & 4.248 & 23.670 & 633.05 & 0.271 & 0.0001 \\
+ & GreenWhisk (pseudocode) & 4.249 & 24.433 & 633.06 & 0.262 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Carbon greedy and the rebuilt published policies against the exact solver, on the 100 bound check instances per load. Violations of the solver's lower bounds; instances where the policy rejects more tasks than the solver, with the mean extra rejections over all instances; and, on the instances where it rejects as many, the mean and largest excess of its carbon estimate over the solver's placement, in percent.}
+\label{tab:pub-bound}
+\begin{tabular}{llrrrrrr}
+\toprule
+Load & Policy & Violations & \multicolumn{2}{c}{More rejections} & \multicolumn{3}{c}{Carbon excess (\%)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+ & & & Instances & Mean & Instances & Mean & Largest \\
+\midrule
+0.3 & Carbon greedy & 0 & 0 & 0.0 & 100 & 12.1 & 57.2 \\
+ & CarbonEdge & 0 & 0 & 0.0 & 100 & 14.6 & 169.3 \\
+ & GreenWhisk (text) & 0 & 0 & 0.0 & 100 & 169.7 & 315.8 \\
+ & GreenWhisk (pseudocode) & 0 & 0 & 0.0 & 100 & 63.2 & 114.1 \\
+\addlinespace
+0.6 & Carbon greedy & 0 & 0 & 0.0 & 100 & 28.9 & 66.5 \\
+ & CarbonEdge & 0 & 0 & 0.0 & 100 & 35.1 & 128.7 \\
+ & GreenWhisk (text) & 0 & 0 & 0.0 & 100 & 60.1 & 102.3 \\
+ & GreenWhisk (pseudocode) & 0 & 0 & 0.0 & 100 & 42.7 & 73.5 \\
+\addlinespace
+0.9 & Carbon greedy & 0 & 34 & 0.9 & 66 & 24.9 & 40.4 \\
+ & CarbonEdge & 0 & 33 & 1.0 & 67 & 28.2 & 53.9 \\
+ & GreenWhisk (text) & 0 & 30 & 0.8 & 70 & 29.6 & 50.1 \\
+ & GreenWhisk (pseudocode) & 0 & 32 & 0.7 & 68 & 29.0 & 49.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
