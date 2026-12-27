@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Exact solver on the bound check instances (100 per load, 60~s per stage): tasks per instance, instances solved to optimality in each stage, the largest number of rejected tasks, and the median and largest relative gap of the carbon stage at the end.}
+\label{tab:ver-solver}
+\begin{tabular}{lrrrrrr}
+\toprule
+Load & Tasks & \multicolumn{2}{c}{Optimal} & Rejected & \multicolumn{2}{c}{Gap} \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}
+ & & Rejections & Carbon & & Median & Largest \\
+\midrule
+0.3 & 121 to 163 & 100 & 100 & 0 & 0 & $9.8 \times 10^{-5}$ \\
+0.6 & 244 to 316 & 100 & 48 & 0 & $1.2 \times 10^{-4}$ & $5.9 \times 10^{-4}$ \\
+0.9 & 377 to 465 & 100 & 7 & 0 & $2.5 \times 10^{-4}$ & $7.2 \times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

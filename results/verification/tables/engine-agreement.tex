@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Compiled against plain Python version of the slotted model: tasks per run (arrivals in the first 30 minutes), pairs of runs (3 loads, 5 seeds, 3 slot lengths and 5 policies per family), pairs in agreement, the largest number of tasks placed differently, and the largest relative difference in the capacity ledger and in the accounting outputs. Runs on one machine (AMD Ryzen 5 6600H with Radeon Graphics, 6 cores, 16 GiB, Windows 11, Python 3.14.11).}
+\label{tab:ver-engine}
+\begin{tabular}{lrrrrrr}
+\toprule
+Family & Tasks & Pairs & Agree & Placed differently & Ledger & Outputs \\
+\midrule
+Sub-second & 260{,}621 to 787{,}853 & 225 & 225 & 0 & 0 & 0 \\
+Ten-second & 5{,}212 to 16{,}048 & 225 & 225 & 0 & 0 & 0 \\
+Minutes & 397 to 1{,}371 & 225 & 225 & 0 & 0 & 0 \\
+Azure Functions & 79{,}502 to 240{,}276 & 225 & 225 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Online policies against the exact solver on 100 instances per load. Violations of the solver's lower bounds; instances where the policy rejects more tasks than the solver, with the mean extra rejections over all instances; and, on the instances where it rejects as many, the mean and largest excess of its carbon estimate over the solver's placement, in percent.}
+\label{tab:ver-bound}
+\begin{tabular}{llrrrrrr}
+\toprule
+Load & Policy & Violations & \multicolumn{2}{c}{More rejections} & \multicolumn{3}{c}{Carbon excess (\%)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+ & & & Instances & Mean & Instances & Mean & Largest \\
+\midrule
+0.3 & Local only & 0 & 0 & 0.0 & 100 & 460.9 & 780.1 \\
+ & Cloud only & 0 & 100 & 143.5 & 0 &  &  \\
+ & Latency greedy & 0 & 0 & 0.0 & 100 & 460.9 & 780.1 \\
+ & Carbon greedy & 0 & 0 & 0.0 & 100 & 12.1 & 57.2 \\
+ & Drift plus penalty & 0 & 0 & 0.0 & 100 & 12.1 & 57.2 \\
+\addlinespace
+0.6 & Local only & 0 & 0 & 0.0 & 100 & 204.2 & 312.2 \\
+ & Cloud only & 0 & 100 & 288.9 & 0 &  &  \\
+ & Latency greedy & 0 & 0 & 0.0 & 100 & 204.2 & 312.2 \\
+ & Carbon greedy & 0 & 0 & 0.0 & 100 & 28.9 & 66.5 \\
+ & Drift plus penalty & 0 & 0 & 0.0 & 100 & 28.9 & 66.5 \\
+\addlinespace
+0.9 & Local only & 0 & 46 & 1.9 & 54 & 97.2 & 127.1 \\
+ & Cloud only & 0 & 100 & 431.5 & 0 &  &  \\
+ & Latency greedy & 0 & 0 & 0.0 & 100 & 93.5 & 135.2 \\
+ & Carbon greedy & 0 & 34 & 0.9 & 66 & 24.9 & 40.4 \\
+ & Drift plus penalty & 0 & 34 & 0.9 & 66 & 24.9 & 40.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
