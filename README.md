@@ -75,7 +75,7 @@ The core of verdhop was first written for an edge-cloud offloading study. That c
 
 ## Citing
 
-Each release is archived on Zenodo. To cite verdhop in general, use the DOI for all versions, [10.5281/zenodo.25677574](https://doi.org/10.5281/zenodo.25677574). To cite the exact code you ran, use the DOI of that release; version 0.1.0 is [10.5281/zenodo.25677575](https://doi.org/10.5281/zenodo.25677575). [CITATION.cff](CITATION.cff) holds the details.
+Each release is archived on Zenodo. To cite verdhop in general, use the DOI for all versions, [10.5281/zenodo.25677574](https://doi.org/10.5281/zenodo.25677574). To cite the exact code you ran, use the DOI of that release; version 0.1.1 is [10.5281/zenodo.25684960](https://doi.org/10.5281/zenodo.25684960) and version 0.1.0 is [10.5281/zenodo.25677575](https://doi.org/10.5281/zenodo.25677575). [CITATION.cff](CITATION.cff) holds the details.
 
 ## Licence
 
